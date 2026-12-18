@@ -1,85 +1,120 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Desa Jayamekar - Kecamatan Pakenjeng</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Website resmi Desa Jayamekar, Kecamatan Pakenjeng, Kabupaten Garut.">
+<title>Desa Jayamekar | Website Resmi</title>
+<link rel="stylesheet" href="style.css">
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;color:#263238;background:#f4f8f5;line-height:1.6}
-header{background:#087443;color:white;text-align:center;padding:35px 15px}
-header h1{margin:8px 0;font-size:32px}
-nav{background:#075c36;padding:14px;text-align:center;position:sticky;top:0}
-nav a{color:white;text-decoration:none;margin:0 12px;font-weight:bold}
-.hero{padding:65px 20px;text-align:center;background:linear-gradient(135deg,#087443,#35a66a);color:white}
-.hero h2{font-size:30px}
-.container{max-width:1000px;margin:auto;padding:25px 18px}
-h2{color:#087443}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:15px}
-.card{background:white;padding:22px;border-radius:12px;text-align:center;box-shadow:0 2px 9px #0001}
-.number{font-size:28px;font-weight:bold;color:#087443}
-section{margin-bottom:35px}
-footer{background:#075c36;color:white;text-align:center;padding:25px}
-@media(max-width:600px){nav a{display:inline-block;margin:5px;font-size:13px}.hero h2{font-size:25px}}
+:root{--forest:#123f35;--green:#1d6a50;--mint:#eaf4ee;--gold:#e8b95b;--ink:#1e302a;--muted:#68776f;--paper:#fbfcfa}
+html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.7}
+.wrap{width:min(1160px,calc(100% - 40px));margin:auto}.topbar{position:sticky;top:0;z-index:50;background:#ffffffed;backdrop-filter:blur(12px);box-shadow:0 4px 22px #102e2010}.nav{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:12px;color:var(--forest);text-decoration:none}.crest{width:46px;height:46px;border-radius:15px;background:linear-gradient(145deg,var(--forest),#2c8061);color:#fff;display:grid;place-items:center;font-weight:900;letter-spacing:1px;box-shadow:0 8px 18px #123f3530}.brand b{display:block;font-size:13px;letter-spacing:.07em}.brand small{display:block;color:var(--muted);font-size:11px}nav{display:flex;align-items:center;gap:20px}nav a{font-size:13px;font-weight:650;color:#3e5148;text-decoration:none}nav a:hover{color:var(--green)}nav .admin-link{padding:10px 15px;border-radius:99px;background:var(--forest);color:white}.menu{display:none}
+.hero{position:relative;overflow:hidden;background:radial-gradient(circle at 85% 15%,#ffffff20 0 10%,transparent 11%),linear-gradient(115deg,#103c32 0%,#1e654c 58%,#2e7b59 100%);color:white;padding:100px 0 115px}.hero:after{content:"";position:absolute;width:520px;height:520px;border:1px solid #ffffff20;border-radius:50%;right:-100px;bottom:-330px;box-shadow:0 0 0 45px #ffffff08,0 0 0 90px #ffffff06}.hero-inner{position:relative;z-index:1;max-width:1160px}.eyebrow{font-size:11px;letter-spacing:.2em;font-weight:800;color:var(--gold)}.hero h1{font-size:clamp(42px,7vw,76px);line-height:1.06;letter-spacing:-.045em;margin:20px 0;max-width:760px}.hero h1 em{font-style:normal;color:#f2ca76}.hero p{font-size:17px;color:#e1eee7;max-width:650px}.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0}.btn{display:inline-flex;padding:13px 20px;border-radius:99px;text-decoration:none;font-weight:750;font-size:13px}.btn.primary{background:var(--gold);color:#27392f}.btn.outline{border:1px solid #ffffff80;color:white}.hero-note{font-size:12px;color:#c6ded1}.quick{position:relative;margin-top:-38px;z-index:3;display:grid;grid-template-columns:repeat(4,1fr);background:white;border-radius:20px;box-shadow:0 18px 55px #183e2c16;overflow:hidden}.quick a{padding:22px;text-decoration:none;color:var(--ink);border-right:1px solid #edf1ed}.quick a:last-child{border:0}.quick span{display:block;font-size:23px;color:var(--green)}.quick b,.quick small{display:block}.quick b{font-size:14px}.quick small{font-size:11px;color:var(--muted)}
+.section{padding:82px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:25px;margin-bottom:32px}.section-head h2{font-size:clamp(27px,4vw,40px);line-height:1.15;margin:8px 0;color:var(--forest);letter-spacing:-.03em}.section-head p{max-width:430px;color:var(--muted);font-size:14px;margin:0}.eyebrow.green{color:var(--green)}
+.photo-gallery{display:grid;grid-template-columns:1.15fr .85fr;gap:20px}
+.photo-gallery figure{margin:0;background:white;border:1px solid #e8eee9;border-radius:20px;overflow:hidden;box-shadow:0 12px 32px #183e2c0c}
+.photo-gallery img{display:block;width:100%;height:320px;object-fit:cover}
+.photo-gallery figcaption{padding:17px 20px}
+.photo-gallery figcaption b,.photo-gallery figcaption span{display:block}
+.photo-gallery figcaption b{color:var(--forest);font-size:15px}
+.photo-gallery figcaption span{color:var(--muted);font-size:13px;margin-top:3px}
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center}.photo-placeholder{min-height:300px;border-radius:22px;background:linear-gradient(135deg,#dcebe0,#a9c7b2);overflow:hidden}.profile-copy{background:white;border:1px solid #e9efea;border-radius:20px;padding:28px;box-shadow:0 10px 35px #173d2b0a}.profile-copy h3{color:var(--forest);margin-top:0}.profile-copy p{color:#596a61;font-size:14px}.band{background:var(--mint);padding:70px 0}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.stats>div{background:white;border-radius:16px;padding:23px}.stats b{display:block;font-size:30px;color:var(--green)}.stats span{font-size:12px;color:var(--muted)}.hint{font-size:12px;color:var(--muted)}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.info-card{background:white;border:1px solid #e8eee9;border-radius:18px;padding:23px;box-shadow:0 10px 28px #183e2c08}.info-card .icon{width:42px;height:42px;border-radius:13px;background:var(--mint);display:grid;place-items:center;font-size:21px;margin-bottom:14px}.info-card h3{margin:0 0 8px;color:var(--forest);font-size:17px}.info-card p,.info-card li{font-size:13px;color:#617168}.info-card ul{padding-left:18px;margin:8px 0}.number{font-size:32px;font-weight:850;color:var(--green)}.mini-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.mini-list span{padding:9px 11px;border-radius:10px;background:#f4f8f4;font-size:12px;color:#3e5549}.org-wrap{display:grid;gap:16px}.org-lead{max-width:440px;margin:auto;text-align:center;background:var(--forest);color:white;padding:22px 30px;border-radius:18px;box-shadow:0 14px 30px #123f3528}.org-lead small{display:block;color:#c9dfd1;font-size:11px;letter-spacing:.12em}.org-lead b{font-size:21px}.org-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.org-card{background:white;border:1px solid #e6ede7;border-radius:15px;padding:17px;text-align:center}.org-card small{display:block;color:var(--green);font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.org-card b{display:block;font-size:13px;margin-top:5px}.org-group{background:#f0f6f1;border-radius:18px;padding:22px}.org-group h3{margin:0 0 14px;color:var(--forest);font-size:16px}.org-group .org-row{grid-template-columns:repeat(3,1fr)}.service-section{background:#f2f6f2}.service-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.service-card{background:white;padding:24px;border-radius:18px;border:1px solid #e6ede7}.service-card span{color:var(--green);font-weight:900;font-size:12px}.service-card h3{font-size:16px;color:var(--forest)}.service-card p{font-size:13px;color:var(--muted)}.contact{background:var(--forest);color:white;padding:65px 0}.contact-inner{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}.contact h2{font-size:34px;margin:8px 0}.contact p{color:#d2e4d9}.contact-box{padding:25px;border:1px solid #ffffff35;border-radius:18px;background:#ffffff0c}.contact-box>*{display:block;margin:5px 0}.contact-box span{font-size:13px;color:#d2e4d9}footer{background:#0c2d26;color:#d4e4da;padding:24px 0}.footer-inner{display:flex;justify-content:space-between;gap:20px}.footer-inner small{display:block;color:#a9c3b4;font-size:11px}
+
+/* Integrasi kanal resmi: WhatsApp dan TikTok */
+.social-section{background:#f3f7f3}.social-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}.social-card{background:#fff;border:1px solid #e5ece6;border-radius:20px;padding:24px;box-shadow:0 10px 28px #183e2c08}.social-card h3{color:var(--forest);margin:0 0 8px}.social-card p{color:var(--muted);font-size:14px}.social-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.social-btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 18px;border-radius:99px;text-decoration:none;font-weight:750;font-size:13px}.social-btn.whatsapp{background:#168b55;color:#fff}.social-btn.tiktok{background:#171717;color:#fff}.tiktok-frame{min-height:230px;display:flex;align-items:flex-start;justify-content:center;overflow:hidden}.tiktok-embed{max-width:100%!important;min-width:250px!important;margin:0 auto!important}.wa-float{position:fixed;right:22px;bottom:22px;z-index:1000;display:flex;align-items:center;gap:10px;padding:13px 18px;border-radius:999px;background:#16a05d;color:#fff;text-decoration:none;font-size:14px;font-weight:800;box-shadow:0 10px 28px #063d2480;transition:transform .2s,box-shadow .2s}.wa-float:hover{transform:translateY(-3px);box-shadow:0 14px 34px #063d248f}.wa-float svg{width:23px;height:23px;fill:currentColor}.wa-float:focus-visible,.social-btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media(max-width:650px){.social-grid{grid-template-columns:1fr}.wa-float{right:14px;bottom:14px;padding:12px 15px}.wa-float .wa-label{display:none}}
+
+@media(max-width:850px){nav{gap:10px}nav a{font-size:11px}.info-grid{grid-template-columns:repeat(2,1fr)}.org-row{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.wrap{width:min(100% - 28px,1160px)}.nav{min-height:68px}.menu{display:block;border:0;background:var(--mint);color:var(--forest);border-radius:10px;padding:9px 12px;font-size:18px}nav{display:none;position:absolute;top:68px;left:0;right:0;background:white;padding:16px 22px 22px;box-shadow:0 12px 20px #0001;flex-direction:column;align-items:stretch}nav.open{display:flex}nav a{font-size:13px;padding:8px}.hero{padding:76px 0 90px}.hero p{font-size:15px}.quick{grid-template-columns:repeat(2,1fr)}.quick a{padding:16px;border-bottom:1px solid #edf1ed}.section{padding:60px 0}.section-head{display:block}.section-head p{margin-top:10px}.profile-grid,.contact-inner{grid-template-columns:1fr}.photo-placeholder{min-height:230px}.info-grid,.service-grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.org-group .org-row{grid-template-columns:repeat(2,1fr)}.footer-inner{display:block}.footer-inner>small{margin-top:12px}}
+@media(max-width:700px){.photo-gallery{grid-template-columns:1fr}.photo-gallery img{height:250px}}
 </style>
 </head>
 <body>
-<header>
-<div>🌿 PEMERINTAH DESA</div>
-<h1>DESA JAYAMEKAR</h1>
-<div>Kecamatan Pakenjeng | Kabupaten Garut | Jawa Barat</div>
-</header>
+<header class="topbar"><div class="wrap nav">
+<a class="brand" href="#beranda"><span class="crest">JM</span><span><b>PEMERINTAH DESA JAYAMEKAR</b><small>Kecamatan Pakenjeng · Kabupaten Garut</small></span></a>
+<button class="menu" id="menuBtn" aria-label="Buka menu">☰</button>
+<nav id="navLinks"><a href="#beranda">Beranda</a><a href="#profil">Profil</a><a href="#sejarah">Sejarah</a><a href="#data">Data Desa</a><a href="#potensi">Potensi</a><a href="#fasilitas">Fasilitas</a><a href="#pemerintahan">Pemerintahan</a><a href="#berita">Berita</a><a href="#kontak">Kontak</a><a class="admin-link" href="admin.html">Login Admin</a></nav>
+</div></header>
+<main>
+<section class="hero" id="beranda"><div class="wrap hero-inner"><div class="eyebrow">WEBSITE RESMI PEMERINTAH DESA</div><h1>Wilujeng Sumping<br>di Desa <em>Jayamekar</em></h1><p>Media informasi, komunikasi, dan pelayanan publik Pemerintah Desa Jayamekar, Kecamatan Pakenjeng, Kabupaten Garut, Jawa Barat.</p><div class="hero-actions"><a class="btn primary" href="#profil">Jelajahi Desa</a><a class="btn outline" href="#pemerintahan">Kenali Pemerintahan</a></div><div class="hero-note">Terbuka untuk masyarakat · Informasi desa dalam satu tempat</div></div></section>
+<section class="quick wrap"><a href="#profil"><span>⌂</span><b>Profil Desa</b><small>Kenali Jayamekar</small></a><a href="#sejarah"><span>▤</span><b>Sejarah</b><small>Awal berdirinya desa</small></a><a href="#fasilitas"><span>✚</span><b>Fasilitas</b><small>Sarana masyarakat</small></a><a href="#kontak"><span>✉</span><b>Kontak</b><small>Hubungi pemerintah desa</small></a></section>
 
-<nav>
-<a href="#beranda">Beranda</a>
-<a href="#profil">Profil Desa</a>
-<a href="#data">Data Desa</a>
-<a href="#potensi">Potensi</a>
-</nav>
+<section class="section wrap" id="galeri">
+  <div class="section-head"><div><div class="eyebrow green">GALERI</div><h2>Potret Jayamekar dan sekitarnya</h2></div><p>Beberapa suasana alam dan lingkungan pendidikan yang dibagikan untuk melengkapi informasi website.</p></div>
+  <div class="photo-gallery">
+    <figure><img src="suasana-alam-jayamekar.webp" alt="Pemandangan perbukitan hijau berkabut dan jalan di kawasan Jayamekar"><figcaption><b>Keindahan alam</b><span>Perbukitan hijau dan suasana alam yang sejuk.</span></figcaption></figure>
+    <figure><img src="smpn-3-pakenjeng.webp" alt="Bangunan SMPN 3 Pakenjeng"><figcaption><b>Lingkungan pendidikan</b><span>SMPN 3 Pakenjeng.</span></figcaption></figure>
+  </div>
+</section>
 
-<div class="hero" id="beranda">
-<h2>SELAMAT DATANG DI WEBSITE DESA JAYAMEKAR</h2>
-<p>Membangun Desa, Melayani Masyarakat, Menuju Jayamekar yang Lebih Baik.</p>
+<section class="section wrap" id="profil"><div class="section-head"><div><div class="eyebrow green">TENTANG KAMI</div><h2>Mengenal Desa Jayamekar</h2></div><p>Desa yang terus tumbuh dengan semangat kebersamaan, pelayanan, dan kemajuan masyarakat.</p></div><div class="profile-grid"><div class="photo-placeholder"><img src="kantor-desa-jayamekar.webp" alt="Gedung Kantor Pemerintah Desa Jayamekar" style="display:block;width:100%;height:100%;min-height:300px;object-fit:cover"></div><div class="profile-copy"><h3>Desa yang terbuka dan melayani</h3><p>Desa Jayamekar berada di Kecamatan Pakenjeng, Kabupaten Garut, Provinsi Jawa Barat. Website ini menjadi sarana informasi publik dan komunikasi antara pemerintah desa dengan masyarakat.</p><p>Desa Jayamekar terus berupaya mengembangkan pelayanan, keterbukaan informasi, dan kesejahteraan masyarakat.</p></div></div></section>
+<section class="section wrap" id="sejarah"><div class="section-head"><div><div class="eyebrow green">PROFIL DESA</div><h2>Sejarah Desa Jayamekar</h2></div><p>Riwayat singkat berdirinya Desa Jayamekar dan perkembangan pemerintahannya.</p></div><div class="profile-copy">
+<h3>Awal Berdirinya Desa</h3><p>Berdasarkan catatan sejarah, Desa Jayamekar pada awalnya merupakan wilayah kepunduhan dari Desa Jatiwangi. Pada tahun 2010, Desa Jayamekar resmi dimekarkan berdasarkan Peraturan Daerah Nomor 11 Tahun 2010 tanggal 10 Desember 2010.</p>
+<p>Pada masa awal berdirinya, pemerintahan dipimpin PJS Bapak Jahman (2010–2011), kemudian PJS dari Kecamatan Bapak Benny Yandiana selama kurang lebih tiga bulan. Pada tahun 2012 terpilih Bapak Solihin sebagai kepala desa definitif pertama untuk periode 2012–2018. Pada akhir 2018, pemerintahan sementara dijabat Bapak Badrusalam. Pada pemilihan tahun 2019, Ibu Lia Suzana terpilih untuk periode 2019–2027.</p>
+<h3>Asal-usul Nama Jayamekar</h3><p>Menurut keterangan para sesepuh desa, “JAYA” dimaknai sebagai kuat, terbebas dari kesialan, dan selalu unggul. Sementara “MEKAR” berarti berkembang dan berpikir luas demi kemajuan dalam berbagai bidang positif. Nama ini mencerminkan harapan para pendiri agar masyarakat demokratis, sejahtera, dan terus berkembang.</p>
+<h3>Batas Wilayah</h3><ul><li><b>Utara:</b> Desa Pananjung, Kecamatan Pamulihan / Desa Cikandang, Kecamatan Cikajang.</li><li><b>Selatan:</b> Desa Jatiwangi, Kecamatan Pakenjeng.</li><li><b>Barat:</b> Desa Pakenjeng, Kecamatan Pamulihan / Desa Jatiwangi, Kecamatan Pakenjeng.</li><li><b>Timur:</b> Desa Talagawangi, Kecamatan Pakenjeng.</li></ul></div></section>
+<section class="section" id="potensi" style="background:#f3f7f3"><div class="wrap"><div class="section-head"><div><div class="eyebrow green">SUMBER DAYA DESA</div><h2>Potensi Desa</h2></div><p>Beragam sumber daya alam, kegiatan ekonomi, dan potensi wisata yang dimiliki Desa Jayamekar.</p></div><div class="info-grid">
+<article class="info-card"><div class="icon">🌱</div><h3>Pertanian & Perkebunan</h3><p>Padi sawah, teh, kopi, kapulaga (disebut “kapol” dalam data awal), cengkeh, ubi kayu, pete, talas, sukun, tomat, lemon, mangga, alpukat, jambu, pisang, durian montong, nangka, buncis, cabai, kunyit, dan jahe.</p></article>
+<article class="info-card"><div class="icon">🌳</div><h3>Kehutanan</h3><p>Potensi hasil hutan dan kayu meliputi sengon, pinus, alba/albasia, mahoni, jati, kayu Afrika, akasia, dan suren.</p></article>
+<article class="info-card"><div class="icon">🏭</div><h3>Industri & Kerajinan</h3><p>Industri penggergajian kayu (sawmill), pengolahan teh dan kopi, kerajinan sapu mendong, serta gula aren.</p></article>
+<article class="info-card"><div class="icon">🏞️</div><h3>Wisata Alam</h3><p>Pemandangan alam, air terjun, lokasi arung jeram, kawasan perkebunan, serta Cafe Avien Tea Farm dengan panorama perkebunan dan fasilitas glamping.</p></article>
+<article class="info-card"><div class="icon">🐄</div><h3>Peternakan</h3><p>Masyarakat mengembangkan ternak sapi, kambing, dan ayam.</p></article>
+<article class="info-card"><div class="icon">🐟</div><h3>Perikanan</h3><p>Jenis ikan yang dibudidayakan antara lain ikan mas, nila, dan nilem, terutama untuk kebutuhan konsumsi rumah tangga.</p></article>
+</div></div></section>
+<section class="section wrap" id="fasilitas"><div class="section-head"><div><div class="eyebrow green">SARANA DAN PRASARANA</div><h2>Fasilitas Desa</h2></div><p>Fasilitas pendidikan, kesehatan, peribadatan, olahraga, keamanan, dan infrastruktur pendukung masyarakat.</p></div><div class="info-grid">
+<article class="info-card"><div class="icon">🎓</div><h3>Pendidikan</h3><div class="number">17</div><p>Unit/lembaga pendidikan menurut rincian data desa:</p><ul><li>PAUD: 4</li><li>Raudhatul Athfal (RA): 1</li><li>TK: 1</li><li>SD Negeri: 2</li><li>MI Swasta: 1</li><li>SLTP Negeri: 1</li><li>MTs Swasta: 1</li><li>Madrasah: 4</li><li>Pesantren: 2</li></ul></article>
+<article class="info-card"><div class="icon">🩺</div><h3>Kesehatan</h3><div class="number">6</div><p>Posyandu, didukung fasilitas dan tenaga kesehatan:</p><ul><li>1 Puskesmas Pembantu/Polindes</li><li>1 orang dokter</li><li>30 kader Posyandu</li><li>5 tenaga paramedis (perawat dan bidan)</li><li>5 dukun paraji/dukun anak</li><li>Beberapa ahli pijat</li></ul></article>
+<article class="info-card"><div class="icon">🕌</div><h3>Peribadatan</h3><div class="number">23</div><p>Mayoritas penduduk Desa Jayamekar menganut agama Islam.</p><ul><li>Masjid Jami: 5</li><li>Masjid: 6</li><li>Musala: 12</li></ul></article>
+<article class="info-card"><div class="icon">⚽</div><h3>Olahraga</h3><p>Sarana olahraga yang tersedia bagi masyarakat:</p><ul><li>Lapangan sepak bola</li><li>Lapangan bola voli</li></ul></article>
+<article class="info-card"><div class="icon">🛡️</div><h3>Keamanan</h3><p>Keamanan dan ketertiban lingkungan didukung oleh:</p><ul><li>Pos Kamling di setiap RW</li><li>16 orang anggota Linmas</li></ul></article>
+<article class="info-card"><div class="icon">🛣️</div><h3>Aksesibilitas & Infrastruktur</h3><p>Desa memiliki akses jalan antar daerah, jalan permukiman, jaringan listrik, serta jaringan telepon seluler yang memadai.</p></article>
+</div></section>
+<section class="section" id="pemerintahan" style="background:#f3f7f3"><div class="wrap"><div class="section-head"><div><div class="eyebrow green">TATA KELOLA DESA</div><h2>Struktur Pemerintahan Desa</h2></div><p>Susunan pemerintah desa dan lembaga kemasyarakatan berdasarkan data yang disampaikan.</p></div>
+<div class="org-wrap"><div class="org-lead"><small>KEPALA DESA</small><b>Lia Suzana</b></div><div class="org-row">
+<div class="org-card"><small>Sekretaris Desa</small><b>Ahmad Sukendar</b></div><div class="org-card"><small>Kaur Keuangan</small><b>Devi Fitriani</b></div><div class="org-card"><small>Kaur Perencanaan</small><b>Indra Atriadi, S.IP.</b></div><div class="org-card"><small>Kaur Tata Usaha</small><b>Agib Nugraha</b></div>
+<div class="org-card"><small>Kasi Pemerintahan</small><b>Asep Sudirman</b></div><div class="org-card"><small>Kasi Pelayanan</small><b>Kareka Kuswandi Nugraha, S.P.</b></div><div class="org-card"><small>Kasi Kesejahteraan</small><b>Agus Suganda</b></div></div>
+<div class="org-group"><h3>Kepala Wilayah / Dusun</h3><div class="org-row"><div class="org-card"><small>Kepala Dusun 1</small><b>Iyus Barokah</b></div><div class="org-card"><small>Kepala Dusun 2</small><b>Ujang Tarsana</b></div><div class="org-card"><small>Kepala Dusun 3</small><b>Rahmat Hidayat</b></div></div></div>
+<div class="org-group"><h3>Lembaga Desa & Kemasyarakatan</h3><div class="org-row"><div class="org-card"><small>Badan Permusyawaratan Desa</small><b>Euis Setiawati</b></div><div class="org-card"><small>Lembaga Pemberdayaan Masyarakat</small><b>Udir</b></div><div class="org-card"><small>Karang Taruna</small><b>Bayu Sopian</b></div></div></div></div>
+<p class="hint">Nama dan jabatan ditampilkan sesuai data yang diberikan. Mohon verifikasi kembali sebelum dijadikan publikasi resmi.</p></div></section>
+
+<section class="section wrap" id="data">
+<style>
+.data-intro{color:var(--muted);max-width:680px}.data-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px;margin:24px 0}.data-tile{background:#fff;border:1px solid #e5ece6;border-radius:18px;padding:20px;box-shadow:0 8px 24px #123f3508}.data-tile small{display:block;color:var(--muted);font-size:12px}.data-tile strong{display:block;color:var(--forest);font-size:29px;line-height:1.3;margin-top:5px}.data-tile span{font-size:12px;color:var(--muted)}.population-box,.jobs-box{background:#fff;border:1px solid #e5ece6;border-radius:20px;padding:22px;margin-top:18px}.pop-line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #edf1ed}.pop-line:last-child{border:0}.job-row{display:grid;grid-template-columns:minmax(120px,190px) 1fr 42px;gap:12px;align-items:center;margin:13px 0;font-size:13px}.job-track{height:10px;background:#edf2ee;border-radius:20px;overflow:hidden}.job-fill{height:100%;background:linear-gradient(90deg,#1d6a50,#75b58c);border-radius:20px}.data-note{font-size:12px;color:var(--muted);margin-top:15px}@media(max-width:520px){.job-row{grid-template-columns:1fr 38px}.job-track{grid-column:1/-1;grid-row:2}.job-row b{grid-column:2;grid-row:1;text-align:right}}
+</style>
+<div class="section-head"><div><div class="eyebrow green">PROFIL DESA · DATA 2026</div><h2>Data Wilayah & Kependudukan</h2></div><p class="data-intro">Gambaran umum wilayah dan penduduk Desa Jayamekar berdasarkan data tahun 2026.</p></div>
+<div class="data-grid">
+<div class="data-tile"><small>Total Penduduk</small><strong>3.105</strong><span>Jiwa</span></div>
+<div class="data-tile"><small>Kepala Keluarga</small><strong>890</strong><span>KK</span></div>
+<div class="data-tile"><small>Luas Wilayah</small><strong>320</strong><span>Hektare</span></div>
+<div class="data-tile"><small>Ketinggian</small><strong>830</strong><span>Meter di atas permukaan laut</span></div>
+<div class="data-tile"><small>Rukun Warga</small><strong>6</strong><span>RW</span></div>
+<div class="data-tile"><small>Rukun Tetangga</small><strong>24</strong><span>RT</span></div>
 </div>
-
-<main class="container">
-<section id="profil">
-<h2>Profil Desa Jayamekar</h2>
-<p>Desa Jayamekar merupakan salah satu desa yang berada di Kecamatan Pakenjeng, Kabupaten Garut, Provinsi Jawa Barat. Website ini menjadi sarana informasi dan komunikasi antara pemerintah desa dengan masyarakat.</p>
-</section>
-
-<section id="data">
-<h2>Data Umum Desa</h2>
-<div class="cards">
-<div class="card"><div class="number">3.105</div>Jumlah Penduduk</div>
-<div class="card"><div class="number">1.505</div>Laki-laki</div>
-<div class="card"><div class="number">1.600</div>Perempuan</div>
-<div class="card"><div class="number">890</div>Kepala Keluarga</div>
-<div class="card"><div class="number">6</div>Rukun Warga</div>
-<div class="card"><div class="number">24</div>Rukun Tetangga</div>
-<div class="card"><div class="number">320 Ha</div>Luas Wilayah</div>
-<div class="card"><div class="number">830 MDPL</div>Ketinggian Wilayah</div>
+<div class="population-box"><h3>Komposisi Penduduk</h3>
+<div class="pop-line"><span>Laki-laki</span><b>1.505 jiwa</b></div><div class="pop-line"><span>Perempuan</span><b>1.600 jiwa</b></div><div class="pop-line"><span>Total penduduk</span><b>3.105 jiwa</b></div>
 </div>
-</section>
-
-<section id="potensi">
-<h2>Potensi Desa</h2>
-<p>Desa Jayamekar memiliki potensi wilayah, sumber daya alam, pertanian, serta semangat gotong royong masyarakat yang dapat terus dikembangkan untuk meningkatkan kesejahteraan bersama.</p>
-</section>
-
-<section>
-<h2>Pelayanan Informasi</h2>
-<p>Melalui website ini masyarakat dapat memperoleh informasi mengenai profil, data, dan kegiatan Desa Jayamekar.</p>
-<p>Untuk informasi lebih lanjut, silakan menghubungi Pemerintah Desa Jayamekar.</p>
-</section>
+<div class="jobs-box"><h3>Mata Pencaharian Penduduk</h3><p class="data-intro">Jumlah berdasarkan sembilan kategori pekerjaan yang telah disampaikan.</p>
+<div class="job-row"><span>Buruh tani</span><div class="job-track"><div class="job-fill" style="width:100%"></div></div><b>340</b></div>
+<div class="job-row"><span>Petani dan pekebun</span><div class="job-track"><div class="job-fill" style="width:15.3%"></div></div><b>52</b></div>
+<div class="job-row"><span>Pedagang</span><div class="job-track"><div class="job-fill" style="width:19.4%"></div></div><b>66</b></div>
+<div class="job-row"><span>PNS dan perangkat desa</span><div class="job-track"><div class="job-fill" style="width:9.1%"></div></div><b>31</b></div>
+<div class="job-row"><span>Guru dan tenaga kesehatan</span><div class="job-track"><div class="job-fill" style="width:4.1%"></div></div><b>14</b></div>
+<div class="job-row"><span>Wiraswasta/pengusaha</span><div class="job-track"><div class="job-fill" style="width:4.1%"></div></div><b>14</b></div>
+<div class="job-row"><span>Peternak</span><div class="job-track"><div class="job-fill" style="width:22.4%"></div></div><b>76</b></div>
+<div class="job-row"><span>Pekerja migran</span><div class="job-track"><div class="job-fill" style="width:5.3%"></div></div><b>18</b></div>
+<div class="job-row"><span>Tukang bangunan</span><div class="job-track"><div class="job-fill" style="width:6.5%"></div></div><b>22</b></div>
+<p class="data-note">Jumlah kategori pekerjaan: 633 orang. Angka ini merupakan jumlah dari kategori yang tercatat, bukan total seluruh penduduk. Data tahun 2026.</p>
+</div></section>
+\n<section class="section wrap" id="berita"><div class="section-head"><div><div class="eyebrow green">KABAR TERBARU</div><h2>Berita & Pengumuman</h2></div><p>Informasi dan kegiatan terbaru dari desa.</p></div><div id="newsList" class="news-grid"><p class="hint">Memuat berita desa...</p></div></section>
+<section class="section service-section" id="layanan"><div class="wrap"><div class="section-head"><div><div class="eyebrow green">UNTUK MASYARAKAT</div><h2>Informasi Pelayanan</h2></div><p>Hubungi kantor desa untuk persyaratan dan proses layanan terbaru.</p></div><div class="service-grid"><div class="service-card"><span>01</span><h3>Surat Pengantar</h3><p>Informasi pengajuan surat pengantar sesuai kebutuhan warga.</p></div><div class="service-card"><span>02</span><h3>Administrasi Kependudukan</h3><p>Informasi layanan administrasi kependudukan desa.</p></div><div class="service-card"><span>03</span><h3>Surat Keterangan</h3><p>Informasi permohonan surat keterangan dari pemerintah desa.</p></div></div><p class="hint">Daftar layanan dan persyaratan perlu dikonfirmasi kepada Pemerintah Desa Jayamekar.</p></div></section>
+<section class="section social-section" id="media-sosial"><div class="wrap"><div class="section-head"><div><div class="eyebrow green">KANAL INFORMASI RESMI</div><h2>Terhubung dengan Desa Jayamekar</h2></div><p>Ikuti informasi dan kegiatan desa melalui kanal komunikasi resmi kami.</p></div><div class="social-grid"><article class="social-card"><h3>WhatsApp Pelayanan Desa</h3><p>Butuh informasi administrasi atau ingin menghubungi pelayanan desa? Kirim pesan langsung melalui WhatsApp.</p><div class="social-actions"><a class="social-btn whatsapp" href="https://wa.me/62823230000000?text=Assalamu%27alaikum%2C%20saya%20ingin%20menghubungi%20Pelayanan%20Desa%20Jayamekar." target="_blank" rel="noopener noreferrer">Hubungi Pelayanan Desa</a></div></article><article class="social-card"><h3>TikTok Desa Jayamekar</h3><p>Ikuti akun TikTok resmi untuk melihat informasi, dokumentasi, dan kegiatan Desa Jayamekar.</p><div class="tiktok-frame"><blockquote class="tiktok-embed" cite="https://www.tiktok.com/@jayamekar_official" data-unique-id="jayamekar_official" data-embed-type="creator" style="max-width:780px;min-width:250px"><section><a target="_blank" rel="noopener noreferrer" href="https://www.tiktok.com/@jayamekar_official?refer=creator_embed">@jayamekar_official</a></section></blockquote></div><div class="social-actions"><a class="social-btn tiktok" href="https://www.tiktok.com/@jayamekar_official" target="_blank" rel="noopener noreferrer">Kunjungi TikTok Desa</a></div></article></div></div></section>
+<section class="contact" id="kontak"><div class="wrap contact-inner"><div><div class="eyebrow">TERHUBUNG DENGAN KAMI</div><h2>Ada yang ingin ditanyakan?</h2><p>Silakan datang atau hubungi kantor Pemerintah Desa Jayamekar.</p></div><div class="contact-box"><b>Pemerintah Desa Jayamekar</b><span>Kecamatan Pakenjeng, Kabupaten Garut</span><span>WhatsApp Pelayanan: 08232300000000</span><a class="social-btn whatsapp" style="margin-top:12px;display:inline-flex" href="https://wa.me/62823230000000?text=Assalamu%27alaikum%2C%20saya%20ingin%20menghubungi%20Pelayanan%20Desa%20Jayamekar." target="_blank" rel="noopener noreferrer">Hubungi Pelayanan Desa</a></div></div></section>
 </main>
-
-<footer>
-<strong>PEMERINTAH DESA JAYAMEKAR</strong>
-<p>Kecamatan Pakenjeng, Kabupaten Garut, Jawa Barat</p>
-<p>© 2026 Website Desa Jayamekar</p>
-</footer>
-</body>
-</html>
-
+<a class="wa-float" href="https://wa.me/62823230000000?text=Assalamu%27alaikum%2C%20saya%20ingin%20menghubungi%20Pelayanan%20Desa%20Jayamekar." target="_blank" rel="noopener noreferrer" aria-label="Chat WhatsApp Pelayanan Desa Jayamekar"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 .0C7.2 0 .1 7.1.1 15.9c0 2.8.7 5.5 2.1 7.9L0 32l8.4-2.2a15.8 15.8 0 0 0 7.6 1.9h.1c8.8 0 15.9-7.1 15.9-15.9A15.9 15.9 0 0 0 16 0zm0 28.9h-.1c-2.4 0-4.7-.6-6.7-1.8l-.5-.3-5 1.3 1.3-4.9-.3-.5a13 13 0 1 1 11.3 6.2zm7.1-9.7c-.4-.2-2.3-1.1-2.7-1.2-.4-.1-.6-.2-.9.2-.3.4-1 1.2-1.2 1.4-.2.3-.5.3-.9.1-.4-.2-1.7-.6-3.2-2-1.2-1.1-2-2.4-2.2-2.8-.2-.4 0-.6.2-.8l.6-.7c.2-.2.3-.4.4-.6.1-.3 0-.5 0-.7-.1-.2-.9-2.1-1.2-2.9-.3-.8-.6-.7-.9-.7h-.8c-.3 0-.7.1-1 .5-.4.4-1.3 1.3-1.3 3.1s1.3 3.6 1.5 3.9c.2.3 2.6 4 6.2 5.5.9.4 1.6.7 2.1.8.9.3 1.7.3 2.3.2.7-.1 2.3-.9 2.6-1.8.3-.9.3-1.6.2-1.8-.1-.2-.4-.3-.8-.5z"/></svg><span class="wa-label">WhatsApp Pelayanan</span></a>
+<footer><div class="wrap footer-inner"><div><b>DESA JAYAMEKAR</b><small>Kecamatan Pakenjeng · Kabupaten Garut · Jawa Barat</small></div><small>© <span id="year"></span> Pemerintah Desa Jayamekar</small></div></footer>
+<script async src="https://www.tiktok.com/embed.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script>
+<script>document.getElementById('menuBtn')?.addEventListener('click',()=>document.getElementById('navLinks')?.classList.toggle('open'));</script>
+</body></html>
