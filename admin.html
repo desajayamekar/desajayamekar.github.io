@@ -1,6 +1,134 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin | Desa Jayamekar</title><link rel="stylesheet" href="style.css"></head><body class="admin-page"><header class="topbar"><div class="wrap nav"><a class="brand" href="index.html"><span class="crest">JM</span><span><b>ADMIN DESA JAYAMEKAR</b><small>Pengelolaan konten website</small></span></a><a class="text-link" href="index.html">← Lihat website</a></div></header><main class="wrap admin-wrap">
-<section id="setupNotice" class="notice"><b>Website belum dihubungkan ke Supabase.</b><p>Ikuti petunjuk di file PETUNJUK.md. Setelah URL dan anon key Supabase dimasukkan ke config.js, login admin dan pengelolaan berita akan aktif.</p></section>
-<section id="loginPanel" class="login-card"><div class="eyebrow green">AREA PENGELOLA</div><h1>Login Admin</h1><p>Masuk menggunakan akun admin yang dibuat di Supabase.</p><label>Email admin<input id="email" type="email" autocomplete="username" placeholder="Email admin"></label><label>Kata sandi<input id="password" type="password" autocomplete="current-password" placeholder="Kata sandi"></label><button class="btn primary full" id="loginBtn">Masuk</button><p class="hint" id="loginMessage" role="status"></p></section>
-<section id="dashboard" hidden><div class="dashboard-head"><div><div class="eyebrow green">DASHBOARD ADMIN</div><h1>Kelola Berita Desa</h1><p id="adminEmail"></p></div><button class="btn outline" id="logoutBtn">Keluar</button></div>
-<div class="editor-card"><h2>Terbitkan berita / pengumuman</h2><label>Judul<input id="newsTitle" maxlength="140" placeholder="Contoh: Kegiatan kerja bakti desa"></label><label>Isi berita<textarea id="newsText" rows="5" placeholder="Tulis informasi untuk masyarakat..."></textarea></label><label>Foto (opsional)<input id="newsImage" type="file" accept="image/jpeg,image/png,image/webp"></label><button class="btn primary" id="addNews">Terbitkan berita</button><p class="hint" id="saveMessage" role="status">Berita yang diterbitkan akan tampil di halaman publik.</p></div><h2>Berita yang sudah diterbitkan</h2><div id="adminNews"></div></section>
-</main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="admin.js"></script></body></html>
+
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin | Desa Jayamekar</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="admin-page">
+
+<header class="topbar">
+<div class="wrap nav">
+<a class="brand" href="index.html">
+<span class="crest">JM</span>
+<span><b>ADMIN DESA JAYAMEKAR</b><small>Pengelolaan website desa</small></span>
+</a>
+<a class="text-link" href="index.html">← Lihat website</a>
+</div>
+</header>
+
+<main class="wrap admin-wrap">
+
+<section id="setupNotice" class="notice">
+<b>Website belum dihubungkan ke Supabase.</b>
+<p>Periksa pengaturan pada file config.js.</p>
+</section>
+
+<section id="loginPanel" class="login-card">
+<div class="eyebrow green">AREA PENGELOLA</div>
+<h1>Login Admin</h1>
+<p>Masuk menggunakan akun admin desa.</p>
+<label>Email admin<input id="email" type="email" autocomplete="username" placeholder="Email admin"></label>
+<label>Kata sandi<input id="password" type="password" autocomplete="current-password" placeholder="Kata sandi"></label>
+<button class="btn primary full" id="loginBtn">Masuk</button>
+<p class="hint" id="loginMessage" role="status"></p>
+</section>
+
+<section id="dashboard" hidden>
+<div class="dashboard-head">
+<div>
+<div class="eyebrow green">DASHBOARD ADMIN</div>
+<h1>Pengelolaan Website Desa</h1>
+<p id="adminEmail"></p>
+</div>
+<button class="btn outline" id="logoutBtn">Keluar</button>
+</div>
+
+<div class="editor-card">
+<h2>Menu Pengelolaan</h2>
+<div class="admin-menu">
+<button class="btn primary" data-tab="newsPanel">Berita Desa</button>
+<button class="btn outline" data-tab="galleryPanel">Galeri Foto</button>
+<button class="btn outline" data-tab="potentialPanel">Potensi Desa</button>
+<button class="btn outline" data-tab="profilePanel">Profil Desa</button>
+<button class="btn outline" data-tab="appearancePanel">Tampilan Website</button>
+</div>
+</div>
+
+<section id="newsPanel" class="editor-card">
+<h2>Berita Desa</h2>
+<label>Judul berita<input id="newsTitle" maxlength="140" placeholder="Judul berita"></label>
+<label>Isi berita<textarea id="newsText" rows="5" placeholder="Tulis berita desa"></textarea></label>
+<label>Foto berita<input id="newsImage" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<button class="btn primary" id="addNews">Terbitkan berita</button>
+<p class="hint" id="saveMessage"></p>
+<h3>Daftar Berita</h3>
+<div id="adminNews"></div>
+</section>
+
+<section id="galleryPanel" class="editor-card" hidden>
+<h2>Galeri Foto Desa</h2>
+<label>Judul foto<input id="galleryTitle" placeholder="Judul foto"></label>
+<label>Keterangan<textarea id="galleryDescription" rows="3" placeholder="Keterangan foto"></textarea></label>
+<label>Pilih foto<input id="galleryImage" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<button class="btn primary" id="addGallery">Simpan Foto Galeri</button>
+<p class="hint" id="galleryMessage"></p>
+<h3>Daftar Galeri</h3>
+<div id="adminGallery"></div>
+</section>
+
+<section id="potentialPanel" class="editor-card" hidden>
+<h2>Potensi Desa</h2>
+<label>Nama potensi<input id="potentialTitle" placeholder="Contoh: Pertanian"></label>
+<label>Penjelasan<textarea id="potentialDescription" rows="4" placeholder="Jelaskan potensi desa"></textarea></label>
+<label>Foto potensi<input id="potentialImage" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<button class="btn primary" id="addPotential">Simpan Potensi Desa</button>
+<p class="hint" id="potentialMessage"></p>
+<h3>Daftar Potensi Desa</h3>
+<div id="adminPotentials"></div>
+</section>
+
+<section id="profilePanel" class="editor-card" hidden>
+<h2>Profil Desa</h2>
+<label>Sejarah Desa<textarea id="profileHistory" rows="5" placeholder="Tuliskan sejarah desa"></textarea></label>
+<label>Visi<textarea id="profileVision" rows="3" placeholder="Tuliskan visi desa"></textarea></label>
+<label>Misi<textarea id="profileMission" rows="5" placeholder="Tuliskan misi desa"></textarea></label>
+<label>Alamat Kantor Desa<textarea id="profileAddress" rows="2" placeholder="Alamat kantor desa"></textarea></label>
+<button class="btn primary" id="saveProfile">Simpan Profil Desa</button>
+<p class="hint" id="profileMessage"></p>
+</section>
+
+<section id="appearancePanel" class="editor-card" hidden>
+<h2>Tampilan Website</h2>
+<label>Judul utama halaman depan<input id="heroTitle" placeholder="Selamat Datang di Desa Jayamekar"></label>
+<label>Deskripsi halaman depan<textarea id="heroDescription" rows="4" placeholder="Tuliskan sambutan singkat"></textarea></label>
+<label>Foto banner<input id="heroImage" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<label>Warna utama website<input id="siteColor" type="color" value="#176b45"></label>
+<button class="btn primary" id="saveAppearance">Simpan Tampilan</button>
+<p class="hint" id="appearanceMessage"></p>
+</section>
+
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+const tabs=document.querySelectorAll("[data-tab]");
+tabs.forEach(function(button){
+button.addEventListener("click",function(){
+document.querySelectorAll("#dashboard > section[id]").forEach(function(panel){
+panel.hidden=true;
+});
+const target=document.getElementById(button.dataset.tab);
+if(target) target.hidden=false;
+});
+});
+});
+</script>
+<script src="admin.js"></script>
+</body>
+</html>
