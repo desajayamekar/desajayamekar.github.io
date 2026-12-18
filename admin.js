@@ -1,1 +1,21 @@
-
+document.addEventListener("DOMContentLoaded",()=>{
+ const cfg=window.SITE_CONFIG||{},ready=cfg.supabaseUrl&&cfg.supabaseAnonKey&&!cfg.supabaseUrl.startsWith("ISI_")&&!cfg.supabaseAnonKey.startsWith("ISI_");
+ const $=id=>document.getElementById(id),notice=$("setupNotice"),login=$("loginPanel"),dash=$("dashboard");
+ if(!ready){$("loginMessage").textContent="Hubungkan Supabase terlebih dahulu sesuai PETUNJUK.md.";return}
+ const sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
+ notice.hidden=true;
+ const status=msg=>$("loginMessage").textContent=msg;
+ async function refresh(){const {data:{user}}=await sb.auth.getUser();if(!user){dash.hidden=true;login.hidden=false;return}login.hidden=true;dash.hidden=false;$("adminEmail").textContent="Login sebagai "+user.email;await loadNews()}
+ async function loadNews(){const {data,error}=await sb.from("news").select("*").order("created_at",{ascending:false});if(error){$("adminNews").textContent="Gagal memuat berita.";return}
+ $("adminNews").innerHTML=data.length?data.map(n=>`<article class="admin-news-item"><b>${esc(n.title)}</b><p>${esc(n.body)}</p><small>${n.published?"Tayang untuk publik":"Belum tayang"} · ${new Date(n.created_at).toLocaleString("id-ID")}</small><div class="row-actions"><button class="btn small outline" data-toggle="${n.id}" data-state="${n.published}">${n.published?"Sembunyikan":"Terbitkan"}</button><button class="btn small danger" data-delete="${n.id}">Hapus</button></div></article>`).join(""):'<p class="hint">Belum ada berita.</p>'}
+ $("loginBtn").onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error){status("Login gagal. Periksa email dan kata sandi.");return}status("");await refresh()};
+ $("logoutBtn").onclick=async()=>{await sb.auth.signOut();await refresh()};
+ $("addNews").onclick=async()=>{const title=$("newsTitle").value.trim(),body=$("newsText").value.trim(),file=$("newsImage").files[0];if(!title||!body){$("saveMessage").textContent="Judul dan isi berita wajib diisi.";return}
+ $("addNews").disabled=true;$("saveMessage").textContent="Menyimpan berita...";
+ try{let image_url=null;if(file){if(file.size>5*1024*1024)throw Error("Ukuran foto maksimal 5 MB.");if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw Error("Gunakan foto JPG, PNG, atau WebP.");const ext=file.name.split(".").pop().toLowerCase(),path=`${crypto.randomUUID()}.${ext}`;const up=await sb.storage.from("news-images").upload(path,file,{upsert:false});if(up.error)throw up.error;image_url=sb.storage.from("news-images").getPublicUrl(path).data.publicUrl}
+ const {error}=await sb.from("news").insert({title,body,image_url,published:true});if(error)throw error;$("newsTitle").value="";$("newsText").value="";$("newsImage").value="";$("saveMessage").textContent="Berita berhasil diterbitkan.";await loadNews()
+ }catch(e){$("saveMessage").textContent="Tidak berhasil menyimpan: "+(e.message||"periksa koneksi dan pengaturan")}finally{$("addNews").disabled=false}};
+ $("adminNews").addEventListener("click",async e=>{const t=e.target.closest("[data-toggle]"),d=e.target.closest("[data-delete]");if(t){const id=t.dataset.toggle,published=t.dataset.state!=="true";const {error}=await sb.from("news").update({published}).eq("id",id);if(error)alert("Gagal mengubah status berita.");await loadNews()}if(d){if(!confirm("Hapus berita ini?"))return;const {error}=await sb.from("news").delete().eq("id",d.dataset.delete);if(error)alert("Gagal menghapus berita.");await loadNews()}});
+ sb.auth.onAuthStateChange(()=>refresh());refresh();
+});
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
