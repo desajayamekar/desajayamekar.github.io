@@ -379,20 +379,6 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    status("");
-    await refresh();
-  };
-
-  $("logoutBtn").onclick = async () => {
-    await sb.auth.signOut();
-    await refresh();
-  };
-
-  // =====================================
-  // KELOLA BERITA
-  // =====================================
-
-
   editingNewsId = null;
   $("newsTitle").value = "";
   $("newsText").value = "";
