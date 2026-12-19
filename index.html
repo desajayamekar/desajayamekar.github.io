@@ -219,4 +219,49 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 });
 </script>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const cfg = window.SITE_CONFIG || {};
+
+  if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || !window.supabase) return;
+
+  const client = window.supabase.createClient(
+    cfg.supabaseUrl,
+    cfg.supabaseAnonKey
+  );
+
+  const { data, error } = await client
+    .from("appearance_settings")
+    .select("*")
+    .eq("id", 1)
+    .maybeSingle();
+
+  if (error || !data) {
+    console.error("Pengaturan tampilan:", error);
+    return;
+  }
+
+  const hero = document.querySelector(".hero");
+  const title = document.querySelector(".hero h1");
+  const description = document.querySelector(".hero p");
+  const color = data.site_color || "#176b42";
+
+  if (title && data.hero_title) {
+    title.textContent = data.hero_title;
+  }
+
+  if (description && data.hero_description) {
+    description.textContent = data.hero_description;
+  }
+
+  document.documentElement.style.setProperty("--forest", color);
+  document.documentElement.style.setProperty("--green", color);
+
+  if (hero) {
+    hero.style.background = data.hero_image_url
+      ? `linear-gradient(115deg, ${color}dd, ${color}aa), url("${data.hero_image_url}") center/cover no-repeat`
+      : `linear-gradient(115deg, ${color}, ${color}cc)`;
+  }
+});
+</script>
 </body></html>
