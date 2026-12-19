@@ -1,11 +1,150 @@
-document.addEventListener("DOMContentLoaded",async()=>{
- const menu=document.getElementById("menuBtn"),nav=document.getElementById("navLinks");if(menu&&nav)menu.onclick=()=>nav.classList.toggle("open");
- const y=document.getElementById("year");if(y)y.textContent=new Date().getFullYear();
- const list=document.getElementById("newsList"),cfg=window.SITE_CONFIG||{};
- const ready=cfg.supabaseUrl&&cfg.supabaseAnonKey&&!cfg.supabaseUrl.startsWith("ISI_")&&!cfg.supabaseAnonKey.startsWith("ISI_");
- if(!ready){if(list)list.innerHTML='<p class="hint">Berita desa akan ditampilkan setelah website dihubungkan dan admin menerbitkan berita pertama.</p>';return}
- try{const sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);const {data,error}=await sb.from("news").select("id,title,body,image_url,created_at").eq("published",true).order("created_at",{ascending:false});if(error)throw error;
- list.innerHTML=data.length?data.map(n=>`<article class="news-card">${n.image_url?`<img class="news-photo" src="${esc(n.image_url)}" alt="">`:'<div class="news-art">✦</div>'}<div class="news-body"><span class="tag">${new Date(n.created_at).toLocaleDateString("id-ID")}</span><h3>${esc(n.title)}</h3><p>${esc(n.body).replace(/\n/g,"<br>")}</p></div></article>`).join(""):'<p class="hint">Belum ada berita atau pengumuman.</p>';
- }catch(e){list.innerHTML='<p class="hint">Berita belum dapat dimuat. Pengelola perlu memeriksa pengaturan website.</p>';console.error(e)}
+
+document.addEventListener("DOMContentLoaded", async () => {
+  const menu = document.getElementById("menuBtn");
+  const nav = document.getElementById("navLinks");
+
+  if (menu && nav) {
+    menu.onclick = () => nav.classList.toggle("open");
+  }
+
+  const year = document.getElementById("year");
+  if (year) year.textContent = new Date().getFullYear();
+
+  const cfg = window.SITE_CONFIG || {};
+  const ready =
+    cfg.supabaseUrl &&
+    cfg.supabaseAnonKey &&
+    !cfg.supabaseUrl.startsWith("ISI_") &&
+    !cfg.supabaseAnonKey.startsWith("ISI_");
+
+  const newsList = document.getElementById("newsList");
+
+  if (!ready) {
+    if (newsList) {
+      newsList.innerHTML =
+        '<p class="hint">Berita desa akan ditampilkan setelah website terhubung dengan Supabase.</p>';
+    }
+
+    const msg = document.getElementById("apbdesPublicMessage");
+    if (msg) msg.textContent = "Data APBDes belum dapat dimuat.";
+    return;
+  }
+
+  const sb = window.supabase.createClient(
+    cfg.supabaseUrl,
+    cfg.supabaseAnonKey
+  );
+
+  await loadNews(sb);
+  await loadApbdes(sb);
 });
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+async function loadNews(sb) {
+  const list = document.getElementById("newsList");
+  if (!list) return;
+
+  try {
+    const { data, error } = await sb
+      .from("news")
+      .select("id,title,body,image_url,created_at")
+      .eq("published", true)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    list.innerHTML = data.length
+      ? data.map(n => `
+        <article class="news-card">
+          ${n.image_url
+            ? `<img class="news-photo" src="${esc(n.image_url)}" alt="">`
+            : '<div class="news-art">✦</div>'}
+          <div class="news-body">
+            <span class="tag">${new Date(n.created_at).toLocaleDateString("id-ID")}</span>
+            <h3>${esc(n.title)}</h3>
+            <p>${esc(n.body).replace(/\n/g, "<br>")}</p>
+          </div>
+        </article>
+      `).join("")
+      : '<p class="hint">Belum ada berita atau pengumuman.</p>';
+  } catch (e) {
+    list.innerHTML =
+      '<p class="hint">Berita belum dapat dimuat. Pengelola perlu memeriksa pengaturan website.</p>';
+    console.error(e);
+  }
+}
+
+async function loadApbdes(sb) {
+  const message = document.getElementById("apbdesPublicMessage");
+  const list = document.getElementById("apbdesPublicList");
+
+  if (!message || !list) return;
+
+  try {
+    const { data, error } = await sb
+      .from("apbdes")
+      .select("bidang,anggaran,realisasi,tampil_nominal")
+      .order("id");
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      message.textContent = "Data APBDes belum tersedia.";
+      return;
+    }
+
+    const showNominal = data.some(row => row.tampil_nominal === true);
+
+    const rupiah = value =>
+      new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        maximumFractionDigits: 0
+      }).format(Number(value || 0));
+
+    message.textContent = "Persentase realisasi anggaran setiap bidang.";
+
+    list.innerHTML = data.map(row => {
+      const anggaran = Number(row.anggaran || 0);
+      const realisasi = Number(row.realisasi || 0);
+      const persen = anggaran > 0 ? realisasi / anggaran * 100 : 0;
+      const lebar = Math.min(Math.max(persen, 0), 100);
+
+      return `
+        <div style="margin:22px 0">
+          <div style="font-weight:700;margin-bottom:8px">
+            ${esc(row.bidang)}
+          </div>
+
+          <div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:7px">
+            <span class="hint">Realisasi anggaran</span>
+            <strong>${persen.toFixed(2)}%</strong>
+          </div>
+
+          <div style="height:13px;background:#edf2ee;border-radius:20px;overflow:hidden">
+            <div style="height:100%;width:${lebar}%;background:linear-gradient(90deg,#1d6a50,#75b58c);border-radius:20px"></div>
+          </div>
+
+          ${showNominal ? `
+            <p class="hint" style="margin-top:8px">
+              Anggaran: ${rupiah(anggaran)}<br>
+              Realisasi: ${rupiah(realisasi)}
+            </p>
+          ` : ""}
+        </div>
+      `;
+    }).join("");
+  } catch (e) {
+    message.textContent = "Data APBDes belum dapat dimuat. Silakan periksa pengaturan Supabase.";
+    console.error(e);
+  }
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[c]));
+}
