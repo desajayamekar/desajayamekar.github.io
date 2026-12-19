@@ -89,6 +89,7 @@ document.addEventListener("DOMContentLoaded", () => {
     await loadNews();
     await loadApbdes();
     await loadGallery();
+    await loadPotentials();
     await loadVillageData();
     await loadProfile();
   }
@@ -402,6 +403,139 @@ document.addEventListener("DOMContentLoaded", () => {
 
       $("galleryMessage").textContent = "Foto berhasil dihapus.";
       await loadGallery();
+    }
+  });
+
+
+  // =====================================
+  // KELOLA POTENSI DESA
+  // Foto memakai penyimpanan galeri yang sudah tersedia.
+  // =====================================
+  let editingPotentialId = null;
+  let editingPotentialOldUrl = "";
+
+  async function loadPotentials() {
+    const box = $("adminPotentials");
+    if (!box) return;
+    const { data, error } = await sb.from("potentials")
+      .select("*").order("created_at", { ascending: false });
+    if (error) {
+      box.textContent = "Potensi gagal dimuat: " + error.message;
+      return;
+    }
+    box.innerHTML = (data || []).length ? data.map(item => `
+      <article class="admin-news-item">
+        ${item.image_url ? `<img src="${esc(item.image_url)}" alt="${esc(item.title)}" style="width:100%;max-width:260px;height:160px;object-fit:cover;border-radius:10px">` : ""}
+        <b>${esc(item.title)}</b>
+        <p>${esc(item.description || "")}</p>
+        <div class="row-actions">
+          <button class="btn small outline" data-potential-edit="${item.id}">Edit</button>
+          <button class="btn small danger" data-potential-delete="${item.id}">Hapus</button>
+        </div>
+      </article>`).join("") : '<p class="hint">Belum ada potensi desa.</p>';
+  }
+
+  function potentialStoragePath(url) {
+    const marker = "/storage/v1/object/public/gallery-images/";
+    const pos = String(url || "").indexOf(marker);
+    return pos < 0 ? null : decodeURIComponent(String(url).slice(pos + marker.length));
+  }
+
+  $("addPotential").onclick = async () => {
+    const button = $("addPotential");
+    const title = $("potentialTitle").value.trim();
+    const description = $("potentialDescription").value.trim();
+    const file = $("potentialImage").files[0];
+    if (!title) {
+      $("potentialMessage").textContent = "Nama potensi wajib diisi.";
+      return;
+    }
+    if (!editingPotentialId && !file) {
+      $("potentialMessage").textContent = "Silakan pilih foto potensi.";
+      return;
+    }
+    if (file && (file.size > 5 * 1024 * 1024 ||
+      !["image/jpeg", "image/png", "image/webp"].includes(file.type))) {
+      $("potentialMessage").textContent = "Gunakan foto JPG, PNG, atau WebP maksimal 5 MB.";
+      return;
+    }
+    button.disabled = true;
+    $("potentialMessage").textContent = "Menyimpan potensi...";
+    let newPath = "";
+    let newUrl = "";
+    try {
+      if (file) {
+        const ext = file.name.split(".").pop().toLowerCase();
+        newPath = "potensi-" + crypto.randomUUID() + "." + ext;
+        const upload = await sb.storage.from("gallery-images").upload(newPath, file);
+        if (upload.error) throw upload.error;
+        newUrl = sb.storage.from("gallery-images").getPublicUrl(newPath).data.publicUrl;
+      }
+      let result;
+      if (editingPotentialId) {
+        const values = { title, description };
+        if (newUrl) values.image_url = newUrl;
+        result = await sb.from("potentials").update(values).eq("id", editingPotentialId);
+      } else {
+        result = await sb.from("potentials").insert({ title, description, image_url: newUrl || null });
+      }
+      if (result.error) throw result.error;
+      if (newUrl && editingPotentialOldUrl) {
+        const oldPath = potentialStoragePath(editingPotentialOldUrl);
+        if (oldPath) await sb.storage.from("gallery-images").remove([oldPath]);
+      }
+      $("potentialMessage").textContent = editingPotentialId ? "Perubahan potensi berhasil disimpan." : "Potensi berhasil ditambahkan.";
+      editingPotentialId = null;
+      editingPotentialOldUrl = "";
+      $("potentialTitle").value = "";
+      $("potentialDescription").value = "";
+      $("potentialImage").value = "";
+      button.textContent = "Tambah Potensi";
+      await loadPotentials();
+    } catch (e) {
+      if (newPath) await sb.storage.from("gallery-images").remove([newPath]);
+      $("potentialMessage").textContent = "Gagal menyimpan potensi: " + (e.message || "Periksa Supabase.");
+    } finally {
+      button.disabled = false;
+    }
+  };
+
+  $("adminPotentials").addEventListener("click", async e => {
+    const edit = e.target.closest("[data-potential-edit]");
+    const del = e.target.closest("[data-potential-delete]");
+    if (edit) {
+      const { data, error } = await sb.from("potentials").select("*")
+        .eq("id", edit.dataset.potentialEdit).single();
+      if (error || !data) {
+        $("potentialMessage").textContent = "Data potensi gagal dibuka.";
+        return;
+      }
+      editingPotentialId = data.id;
+      editingPotentialOldUrl = data.image_url || "";
+      $("potentialTitle").value = data.title || "";
+      $("potentialDescription").value = data.description || "";
+      $("potentialImage").value = "";
+      $("addPotential").textContent = "Simpan Perubahan";
+      $("potentialMessage").textContent = "Ubah nama atau deskripsi. Pilih foto baru jika ingin mengganti foto.";
+      $("potentialTitle").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    if (del) {
+      if (!confirm("Hapus potensi desa ini?")) return;
+      const { data, error: readError } = await sb.from("potentials")
+        .select("image_url").eq("id", del.dataset.potentialDelete).single();
+      if (readError) {
+        $("potentialMessage").textContent = "Data gagal dibaca: " + readError.message;
+        return;
+      }
+      const { error } = await sb.from("potentials").delete().eq("id", del.dataset.potentialDelete);
+      if (error) {
+        $("potentialMessage").textContent = "Gagal menghapus: " + error.message;
+        return;
+      }
+      const oldPath = potentialStoragePath(data.image_url);
+      if (oldPath) await sb.storage.from("gallery-images").remove([oldPath]);
+      $("potentialMessage").textContent = "Potensi berhasil dihapus.";
+      await loadPotentials();
     }
   });
 
