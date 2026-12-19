@@ -188,5 +188,91 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script src="admin.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const tabs = document.querySelector(".tabs");
+  const dashboard = document.getElementById("dashboard");
+
+  if (!tabs || !dashboard) return;
+
+  const tabButton = document.createElement("button");
+  tabButton.textContent = "Kontak & Media Sosial";
+  tabButton.dataset.tab = "contactPanel";
+  tabs.appendChild(tabButton);
+
+  const panel = document.createElement("section");
+  panel.id = "contactPanel";
+  panel.className = "panel tab-panel";
+  panel.hidden = true;
+  panel.innerHTML = `
+    <h2>Pengaturan Kontak Desa</h2>
+    <label>Nomor WhatsApp</label>
+    <input id="contactWhatsapp" type="text" placeholder="Contoh: 08232300000000">
+    <label>Alamat TikTok</label>
+    <input id="contactTiktok" type="text" placeholder="https://www.tiktok.com/@akun">
+    <button id="saveContact">Simpan Kontak</button>
+    <p id="contactMessage" class="hint"></p>
+  `;
+  dashboard.appendChild(panel);
+
+  tabButton.addEventListener("click", () => {
+    document.querySelectorAll("[data-tab]").forEach(item => item.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach(item => item.hidden = true);
+    tabButton.classList.add("active");
+    panel.hidden = false;
+  });
+
+  const cfg = window.SITE_CONFIG || {};
+  if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) return;
+
+  const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+
+  async function loadContact() {
+    const { data, error } = await sb
+      .from("contact_settings")
+      .select("*")
+      .eq("id", 1)
+      .maybeSingle();
+
+    if (error) {
+      document.getElementById("contactMessage").textContent =
+        "Gagal memuat kontak: " + error.message;
+      return;
+    }
+
+    if (data) {
+      document.getElementById("contactWhatsapp").value = data.whatsapp || "";
+      document.getElementById("contactTiktok").value = data.tiktok || "";
+    }
+  }
+
+  document.getElementById("saveContact").addEventListener("click", async () => {
+    const whatsapp = document.getElementById("contactWhatsapp").value.trim();
+    const tiktok = document.getElementById("contactTiktok").value.trim();
+    const message = document.getElementById("contactMessage");
+    const button = document.getElementById("saveContact");
+
+    if (!whatsapp || !tiktok) {
+      message.textContent = "Nomor WhatsApp dan alamat TikTok harus diisi.";
+      return;
+    }
+
+    button.disabled = true;
+    message.textContent = "Menyimpan kontak...";
+
+    const { error } = await sb
+      .from("contact_settings")
+      .upsert({ id: 1, whatsapp, tiktok }, { onConflict: "id" });
+
+    message.textContent = error
+      ? "Gagal menyimpan: " + error.message
+      : "Kontak berhasil disimpan.";
+
+    button.disabled = false;
+  });
+
+  loadContact();
+});
+</script>
 </body>
 </html>
