@@ -22,6 +22,10 @@
     .hint { color:#66766b; font-size:14px; }
     .admin-item { border-top:1px solid #e4eae5; padding:14px 0; }
     .danger { background:#b52e2e; }
+    .apbdes-item { border:1px solid #dce7df; padding:16px; margin:14px 0; border-radius:10px; }
+    .apbdes-item h3 { margin-top:0; color:#145b38; }
+    .apbdes-item label { font-weight:bold; }
+    .apbdes-item input[type="checkbox"] { width:auto; margin-right:8px; }
     @media(max-width:600px) { .admin-wrap { margin:12px auto; } .panel { padding:15px; } }
   </style>
 </head>
@@ -59,6 +63,7 @@
         <button data-tab="potentialPanel">Potensi Desa</button>
         <button data-tab="profilePanel">Profil Desa</button>
         <button data-tab="appearancePanel">Tampilan Website</button>
+        <button data-tab="apbdesPanel">APBDes</button>
       </nav>
 
       <section id="newsPanel" class="panel tab-panel">
@@ -126,6 +131,23 @@
         <input id="siteColor" type="color" value="#176b42">
         <button id="saveAppearance">Simpan Tampilan</button>
         <p id="appearanceMessage"></p>
+      </section>
+
+      <section id="apbdesPanel" class="panel tab-panel" hidden>
+        <h2>Pengelolaan APBDes</h2>
+        <p class="hint">Masukkan anggaran dan realisasi masing-masing bidang. Persentase dihitung otomatis.</p>
+
+        <div id="apbdesForm">
+          <p class="hint">Memuat data APBDes...</p>
+        </div>
+
+        <label>
+          <input id="apbdesShowNominal" type="checkbox">
+          Tampilkan nominal anggaran dan realisasi kepada masyarakat
+        </label>
+
+        <p id="apbdesMessage" class="hint"></p>
+        <button id="saveApbdes">Simpan Data APBDes</button>
       </section>
     </section>
   </main>
