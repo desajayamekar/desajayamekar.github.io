@@ -450,6 +450,154 @@ document.addEventListener("DOMContentLoaded", () => {
         "Tidak berhasil menyimpan: " +
         (e.message || "Periksa koneksi dan pengaturan.");
     } finally {
+       $("addNews").onclick = async () => {
+    const title = $("newsTitle").value.trim();
+    const body = $("newsText").value.trim();
+    const cover = $("newsImage").files[0];
+    const extraImages = Array.from(
+      $("newsExtraImages").files
+    );
+    const videos = Array.from(
+      $("newsVideos").files
+    );
+
+    if (!title || !body) {
+      $("saveMessage").textContent =
+        "Judul dan isi berita wajib diisi.";
+      return;
+    }
+
+    $("addNews").disabled = true;
+    $("saveMessage").textContent = "Menyimpan berita...";
+
+    try {
+      let image_url = null;
+
+      // Unggah foto sampul
+      if (cover) {
+        if (cover.size > 5 * 1024 * 1024) {
+          throw Error("Foto sampul maksimal 5 MB.");
+        }
+
+        if (!["image/jpeg", "image/png", "image/webp"].includes(cover.type)) {
+          throw Error("Foto sampul harus JPG, PNG, atau WebP.");
+        }
+
+        const ext = cover.name.split(".").pop().toLowerCase();
+        const path = `${crypto.randomUUID()}.${ext}`;
+
+        const up = await sb.storage
+          .from("news-images")
+          .upload(path, cover);
+
+        if (up.error) throw up.error;
+
+        image_url = sb.storage
+          .from("news-images")
+          .getPublicUrl(path).data.publicUrl;
+      }
+
+      // Simpan berita dan ambil ID-nya
+      const { data: news, error } = await sb
+        .from("news")
+        .insert({
+          title,
+          body,
+          image_url,
+          published: true
+        })
+        .select("id")
+        .single();
+
+      if (error) throw error;
+
+      const mediaRows = [];
+
+      // Unggah foto tambahan
+      for (const file of extraImages) {
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+          throw Error("Foto tambahan harus JPG, PNG, atau WebP.");
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+          throw Error("Setiap foto tambahan maksimal 5 MB.");
+        }
+
+        const ext = file.name.split(".").pop().toLowerCase();
+        const path = `${crypto.randomUUID()}.${ext}`;
+
+        const up = await sb.storage
+          .from("news-media")
+          .upload(path, file);
+
+        if (up.error) throw up.error;
+
+        const url = sb.storage
+          .from("news-media")
+          .getPublicUrl(path).data.publicUrl;
+
+        mediaRows.push({
+          news_id: news.id,
+          media_type: "image",
+          media_url: url
+        });
+      }
+
+      // Unggah video
+      for (const file of videos) {
+        if (!["video/mp4", "video/webm", "video/quicktime"].includes(file.type)) {
+          throw Error("Video harus MP4, WebM, atau MOV.");
+        }
+
+        if (file.size > 50 * 1024 * 1024) {
+          throw Error("Setiap video maksimal 50 MB.");
+        }
+
+        const ext = file.name.split(".").pop().toLowerCase();
+        const path = `${crypto.randomUUID()}.${ext}`;
+
+        const up = await sb.storage
+          .from("news-media")
+          .upload(path, file);
+
+        if (up.error) throw up.error;
+
+        const url = sb.storage
+          .from("news-media")
+          .getPublicUrl(path).data.publicUrl;
+
+        mediaRows.push({
+          news_id: news.id,
+          media_type: "video",
+          media_url: url
+        });
+      }
+
+      // Simpan daftar foto dan video
+      if (mediaRows.length > 0) {
+        const { error: mediaError } = await sb
+          .from("news_media")
+          .insert(mediaRows);
+
+        if (mediaError) throw mediaError;
+      }
+
+      $("newsTitle").value = "";
+      $("newsText").value = "";
+      $("newsImage").value = "";
+      $("newsExtraImages").value = "";
+      $("newsVideos").value = "";
+
+      $("saveMessage").textContent =
+        "Berita beserta foto dan video berhasil diterbitkan.";
+
+      await loadNews();
+
+    } catch (e) {
+      $("saveMessage").textContent =
+        "Tidak berhasil menyimpan: " +
+        (e.message || "Periksa koneksi dan pengaturan.");
+    } finally {
       $("addNews").disabled = false;
     }
   };
