@@ -44,7 +44,7 @@ async function loadNews(sb) {
   if (!list) return;
 
   try {
-    const { data, error } = await sb
+    const { data: news, error } = await sb
       .from("news")
       .select("id,title,body,image_url,created_at")
       .eq("published", true)
@@ -52,20 +52,70 @@ async function loadNews(sb) {
 
     if (error) throw error;
 
-    list.innerHTML = data.length
-      ? data.map(n => `
+    if (!news || news.length === 0) {
+      list.innerHTML =
+        '<p class="hint">Belum ada berita atau pengumuman.</p>';
+      return;
+    }
+
+    const ids = news.map(n => n.id);
+
+    const { data: media, error: mediaError } = await sb
+      .from("news_media")
+      .select("id,news_id,media_type,media_url,caption")
+      .in("news_id", ids);
+
+    if (mediaError) throw mediaError;
+
+    list.innerHTML = news.map(n => {
+      const items = (media || []).filter(m => m.news_id === n.id);
+
+      const extraImages = items
+        .filter(m => m.media_type === "image")
+        .map(m => `
+          <img
+            class="news-photo"
+            src="${esc(m.media_url)}"
+            alt="${esc(m.caption || n.title)}"
+            loading="lazy"
+          >
+        `).join("");
+
+      const videos = items
+        .filter(m => m.media_type === "video")
+        .map(m => `
+          <video
+            controls
+            playsinline
+            preload="metadata"
+            style="width:100%;max-height:420px;border-radius:12px;margin-top:12px"
+          >
+            <source src="${esc(m.media_url)}">
+            Browser Anda belum mendukung pemutar video.
+          </video>
+        `).join("");
+
+      return `
         <article class="news-card">
           ${n.image_url
-            ? `<img class="news-photo" src="${esc(n.image_url)}" alt="">`
+            ? `<img class="news-photo" src="${esc(n.image_url)}" alt="${esc(n.title)}">`
             : '<div class="news-art">✦</div>'}
+
           <div class="news-body">
-            <span class="tag">${new Date(n.created_at).toLocaleDateString("id-ID")}</span>
+            <span class="tag">
+              ${new Date(n.created_at).toLocaleDateString("id-ID")}
+            </span>
+
             <h3>${esc(n.title)}</h3>
             <p>${esc(n.body).replace(/\n/g, "<br>")}</p>
+
+            ${extraImages}
+            ${videos}
           </div>
         </article>
-      `).join("")
-      : '<p class="hint">Belum ada berita atau pengumuman.</p>';
+      `;
+    }).join("");
+
   } catch (e) {
     list.innerHTML =
       '<p class="hint">Berita belum dapat dimuat. Pengelola perlu memeriksa pengaturan website.</p>';
