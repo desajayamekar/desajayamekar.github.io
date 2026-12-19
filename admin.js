@@ -1,4 +1,3 @@
-
 document.addEventListener("DOMContentLoaded", () => {
   const cfg = window.SITE_CONFIG || {};
   const ready =
@@ -50,6 +49,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     await loadNews();
     await loadApbdes();
+    await loadGallery();
   }
 
   async function loadNews() {
@@ -120,7 +120,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <input
             id="apbAnggaran${i}"
             type="text"
-inputmode="numeric"
+            inputmode="numeric"
             min="0"
             step="1"
             value="${anggaran}"
@@ -130,7 +130,7 @@ inputmode="numeric"
           <input
             id="apbRealisasi${i}"
             type="text"
-inputmode="numeric"
+            inputmode="numeric"
             min="0"
             step="1"
             value="${realisasi}"
@@ -144,6 +144,226 @@ inputmode="numeric"
       `;
     }).join("");
   }
+
+  // =====================================
+  // FITUR KELOLA GALERI FOTO
+  // =====================================
+
+  let editingGalleryId = null;
+  let editingGalleryOldUrl = "";
+
+  async function loadGallery() {
+    const box = $("adminGallery");
+    if (!box) return;
+
+    const { data, error } = await sb
+      .from("gallery")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      box.textContent = "Galeri gagal dimuat: " + error.message;
+      return;
+    }
+
+    box.innerHTML = (data || []).length
+      ? data.map(item => `
+        <article class="admin-news-item">
+          <img src="${esc(item.image_url)}" alt="${esc(item.title)}"
+            style="width:100%;max-width:260px;height:160px;object-fit:cover;border-radius:10px">
+          <b>${esc(item.title)}</b>
+          <p>${esc(item.description || "")}</p>
+          <div class="row-actions">
+            <button class="btn small outline" data-gallery-edit="${item.id}">Edit</button>
+            <button class="btn small danger" data-gallery-delete="${item.id}">Hapus</button>
+          </div>
+        </article>
+      `).join("")
+      : '<p class="hint">Belum ada foto galeri.</p>';
+  }
+
+  function galleryStoragePath(url) {
+    const marker = "/storage/v1/object/public/gallery-images/";
+    const position = String(url || "").indexOf(marker);
+    return position < 0
+      ? null
+      : decodeURIComponent(String(url).slice(position + marker.length));
+  }
+
+  $("addGallery").onclick = async () => {
+    const button = $("addGallery");
+    const title = $("galleryTitle").value.trim();
+    const description = $("galleryDescription").value.trim();
+    const file = $("galleryImage").files[0];
+
+    if (!title) {
+      $("galleryMessage").textContent = "Judul foto wajib diisi.";
+      return;
+    }
+
+    if (!editingGalleryId && !file) {
+      $("galleryMessage").textContent = "Silakan pilih foto terlebih dahulu.";
+      return;
+    }
+
+    if (file && (file.size > 5 * 1024 * 1024 ||
+        !["image/jpeg", "image/png", "image/webp"].includes(file.type))) {
+      $("galleryMessage").textContent =
+        "Gunakan foto JPG, PNG, atau WebP maksimal 5 MB.";
+      return;
+    }
+
+    button.disabled = true;
+    $("galleryMessage").textContent = "Menyimpan foto...";
+
+    try {
+      let newImageUrl = "";
+      let newStoragePath = "";
+
+      if (file) {
+        const ext = file.name.split(".").pop().toLowerCase();
+        newStoragePath = crypto.randomUUID() + "." + ext;
+
+        const upload = await sb.storage
+          .from("gallery-images")
+          .upload(newStoragePath, file);
+
+        if (upload.error) throw upload.error;
+
+        newImageUrl = sb.storage
+          .from("gallery-images")
+          .getPublicUrl(newStoragePath).data.publicUrl;
+      }
+
+      let result;
+
+      if (editingGalleryId) {
+        const values = { title, description };
+        if (newImageUrl) values.image_url = newImageUrl;
+
+        result = await sb.from("gallery")
+          .update(values)
+          .eq("id", editingGalleryId);
+
+        if (result.error) {
+          if (newStoragePath) {
+            await sb.storage.from("gallery-images").remove([newStoragePath]);
+          }
+          throw result.error;
+        }
+
+        if (newImageUrl && editingGalleryOldUrl) {
+          const oldPath = galleryStoragePath(editingGalleryOldUrl);
+          if (oldPath) {
+            await sb.storage.from("gallery-images").remove([oldPath]);
+          }
+        }
+
+        $("galleryMessage").textContent =
+          "Perubahan foto berhasil disimpan.";
+      } else {
+        result = await sb.from("gallery").insert({
+          title,
+          description,
+          image_url: newImageUrl
+        });
+
+        if (result.error) {
+          if (newStoragePath) {
+            await sb.storage.from("gallery-images").remove([newStoragePath]);
+          }
+          throw result.error;
+        }
+
+        $("galleryMessage").textContent =
+          "Foto berhasil ditambahkan ke galeri.";
+      }
+
+      editingGalleryId = null;
+      editingGalleryOldUrl = "";
+      $("galleryTitle").value = "";
+      $("galleryDescription").value = "";
+      $("galleryImage").value = "";
+      button.textContent = "Tambah Foto";
+
+      await loadGallery();
+
+    } catch (e) {
+      $("galleryMessage").textContent =
+        "Gagal menyimpan foto: " +
+        (e.message || "Periksa pengaturan Supabase.");
+    } finally {
+      button.disabled = false;
+    }
+  };
+
+  $("adminGallery").addEventListener("click", async e => {
+    const edit = e.target.closest("[data-gallery-edit]");
+    const del = e.target.closest("[data-gallery-delete]");
+
+    if (edit) {
+      const { data, error } = await sb.from("gallery")
+        .select("*")
+        .eq("id", edit.dataset.galleryEdit)
+        .single();
+
+      if (error || !data) {
+        $("galleryMessage").textContent = "Data foto gagal dibuka.";
+        return;
+      }
+
+      editingGalleryId = data.id;
+      editingGalleryOldUrl = data.image_url || "";
+
+      $("galleryTitle").value = data.title || "";
+      $("galleryDescription").value = data.description || "";
+      $("galleryImage").value = "";
+      $("addGallery").textContent = "Simpan Perubahan";
+
+      $("galleryMessage").textContent =
+        "Ubah judul atau keterangan. Pilih foto baru jika ingin mengganti fotonya.";
+
+      $("galleryTitle").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+    }
+
+    if (del) {
+      if (!confirm("Hapus foto galeri ini?")) return;
+
+      const { data, error: readError } = await sb.from("gallery")
+        .select("image_url")
+        .eq("id", del.dataset.galleryDelete)
+        .single();
+
+      if (readError) {
+        alert("Data foto gagal dibaca: " + readError.message);
+        return;
+      }
+
+      const { error } = await sb.from("gallery")
+        .delete()
+        .eq("id", del.dataset.galleryDelete);
+
+      if (error) {
+        alert("Gagal menghapus foto: " + error.message);
+        return;
+      }
+
+      const path = galleryStoragePath(data.image_url);
+      if (path) {
+        await sb.storage.from("gallery-images").remove([path]);
+      }
+
+      $("galleryMessage").textContent = "Foto berhasil dihapus.";
+      await loadGallery();
+    }
+  });
+
+  // =====================================
+  // LOGIN DAN LOGOUT ADMIN
+  // =====================================
 
   $("loginBtn").onclick = async () => {
     const { error } = await sb.auth.signInWithPassword({
@@ -164,6 +384,10 @@ inputmode="numeric"
     await sb.auth.signOut();
     await refresh();
   };
+
+  // =====================================
+  // KELOLA BERITA
+  // =====================================
 
   $("addNews").onclick = async () => {
     const title = $("newsTitle").value.trim();
@@ -220,9 +444,11 @@ inputmode="numeric"
       $("saveMessage").textContent = "Berita berhasil diterbitkan.";
 
       await loadNews();
+
     } catch (e) {
       $("saveMessage").textContent =
-        "Tidak berhasil menyimpan: " + (e.message || "Periksa koneksi dan pengaturan.");
+        "Tidak berhasil menyimpan: " +
+        (e.message || "Periksa koneksi dan pengaturan.");
     } finally {
       $("addNews").disabled = false;
     }
@@ -258,6 +484,10 @@ inputmode="numeric"
     }
   });
 
+  // =====================================
+  // KELOLA APBDES
+  // =====================================
+
   $("saveApbdes").onclick = async () => {
     const tombol = $("saveApbdes");
     const tampilNominal = $("apbdesShowNominal").checked;
@@ -290,16 +520,23 @@ inputmode="numeric"
 
       $("apbdesMessage").textContent =
         "Data APBDes berhasil disimpan.";
+
       await loadApbdes();
+
     } catch (e) {
       $("apbdesMessage").textContent =
-        "Gagal menyimpan APBDes: " + (e.message || "Periksa pengaturan Supabase.");
+        "Gagal menyimpan APBDes: " +
+        (e.message || "Periksa pengaturan Supabase.");
     } finally {
       tombol.disabled = false;
     }
   };
 
-    async function loadAppearance() {
+  // =====================================
+  // KELOLA TAMPILAN WEBSITE
+  // =====================================
+
+  async function loadAppearance() {
     const { data, error } = await sb
       .from("appearance_settings")
       .select("*")
@@ -307,7 +544,8 @@ inputmode="numeric"
       .maybeSingle();
 
     if (error) {
-      $("appearanceMessage").textContent = "Gagal memuat: " + error.message;
+      $("appearanceMessage").textContent =
+        "Gagal memuat: " + error.message;
       return;
     }
 
@@ -327,7 +565,6 @@ inputmode="numeric"
 
     try {
       let heroImageUrl = "";
-
       const file = $("heroImage").files[0];
 
       if (file) {
