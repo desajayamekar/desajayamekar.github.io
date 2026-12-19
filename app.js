@@ -37,9 +37,35 @@ document.addEventListener("DOMContentLoaded", async () => {
   await loadNews(sb);
   await loadApbdes(sb);
   await loadGallery(sb);
+  await loadPotentials(sb);
   await loadVillageData(sb);
   await loadProfile(sb);
 });
+
+
+async function loadPotentials(sb) {
+  const box = document.getElementById("publicPotentials");
+  if (!box) return;
+  try {
+    const { data, error } = await sb.from("potentials")
+      .select("id,title,description,image_url")
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    if (!data || !data.length) {
+      box.innerHTML = '<p class="hint">Informasi potensi desa sedang disiapkan.</p>';
+      return;
+    }
+    box.innerHTML = data.map(item => `
+      <article class="info-card">
+        ${item.image_url ? `<img src="${esc(item.image_url)}" alt="${esc(item.title)}" loading="lazy" style="width:100%;height:190px;object-fit:cover;border-radius:14px;margin-bottom:12px">` : '<div class="icon">🌿</div>'}
+        <h3>${esc(item.title)}</h3>
+        <p>${esc(item.description || "")}</p>
+      </article>`).join("");
+  } catch (e) {
+    box.innerHTML = '<p class="hint">Potensi desa belum dapat dimuat.</p>';
+    console.error("Gagal memuat potensi desa:", e);
+  }
+}
 
 async function loadNews(sb) {
   const list = document.getElementById("newsList");
