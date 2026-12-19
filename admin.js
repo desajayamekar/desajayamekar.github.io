@@ -64,6 +64,7 @@ document.addEventListener("DOMContentLoaded", () => {
     await loadApbdes();
     await loadGallery();
     await loadVillageData();
+    await loadProfile();
   }
 
   async function loadNews() {
@@ -617,6 +618,47 @@ if (edit) {
     }
   });
 
+
+  // =====================================
+  // KELOLA PROFIL DESA
+  // =====================================
+  async function loadProfile() {
+    const message = $("profileMessage");
+    const { data, error } = await sb.from("profile").select("*").eq("id", 1).maybeSingle();
+    if (error) {
+      message.textContent = "Gagal memuat profil: " + error.message;
+      return;
+    }
+    if (data) {
+      $("profileHistory").value = data.history || "";
+      $("profileVision").value = data.vision || "";
+      $("profileMission").value = data.mission || "";
+      $("profileAddress").value = data.address || "";
+    }
+  }
+
+  $("saveProfile").onclick = async () => {
+    const button = $("saveProfile");
+    const message = $("profileMessage");
+    button.disabled = true;
+    message.textContent = "Menyimpan profil...";
+    try {
+      const { error } = await sb.from("profile").upsert({
+        id: 1,
+        history: $("profileHistory").value.trim(),
+        vision: $("profileVision").value.trim(),
+        mission: $("profileMission").value.trim(),
+        address: $("profileAddress").value.trim(),
+        updated_at: new Date().toISOString()
+      }, { onConflict: "id" });
+      if (error) throw error;
+      message.textContent = "Profil desa berhasil disimpan.";
+    } catch (e) {
+      message.textContent = "Gagal menyimpan profil: " + (e.message || "Periksa izin tabel profile di Supabase.");
+    } finally {
+      button.disabled = false;
+    }
+  };
 
   const defaultVillage = {
     total_population:3105,male_population:1505,female_population:1600,households:890,
