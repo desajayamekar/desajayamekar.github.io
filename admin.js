@@ -37,6 +37,32 @@ document.addEventListener("DOMContentLoaded", () => {
 
   notice.hidden = true;
 
+  // Pasang penyimpanan profil sejak awal agar tidak terhalang fitur admin lain.
+  const profileSaveButton = $("saveProfile");
+  if (profileSaveButton) {
+    profileSaveButton.addEventListener("click", async () => {
+      const message = $("profileMessage");
+      profileSaveButton.disabled = true;
+      message.textContent = "Menyimpan profil...";
+      try {
+        const { error } = await sb.from("profile").upsert({
+          id: 1,
+          history: $("profileHistory").value.trim(),
+          vision: $("profileVision").value.trim(),
+          mission: $("profileMission").value.trim(),
+          address: $("profileAddress").value.trim(),
+          updated_at: new Date().toISOString()
+        }, { onConflict: "id" });
+        if (error) throw error;
+        message.textContent = "Profil desa berhasil disimpan.";
+      } catch (e) {
+        message.textContent = "Gagal menyimpan profil: " + (e.message || "Periksa pengaturan Supabase.");
+      } finally {
+        profileSaveButton.disabled = false;
+      }
+    });
+  }
+
   const bidangApbdes = [
     "Penyelenggaraan Pemerintahan Desa",
     "Pelaksanaan Pembangunan Desa",
