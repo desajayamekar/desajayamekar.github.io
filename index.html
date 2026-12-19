@@ -133,4 +133,90 @@ html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var
 <script async src="https://www.tiktok.com/embed.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script>
 <script>document.getElementById('menuBtn')?.addEventListener('click',()=>document.getElementById('navLinks')?.classList.toggle('open'));</script>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const cfg = window.SITE_CONFIG || {};
+
+  if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || !window.supabase) return;
+
+  const client = window.supabase.createClient(
+    cfg.supabaseUrl,
+    cfg.supabaseAnonKey
+  );
+
+  const { data, error } = await client
+    .from("contact_settings")
+    .select("whatsapp,tiktok")
+    .eq("id", 1)
+    .maybeSingle();
+
+  if (error || !data) {
+    console.error("Gagal memuat kontak desa:", error);
+    return;
+  }
+
+  const phone = String(data.whatsapp || "").trim();
+  const digits = phone.replace(/\D/g, "");
+  const waNumber = digits.startsWith("0")
+    ? "62" + digits.slice(1)
+    : digits;
+
+  if (waNumber) {
+    const waUrl =
+      "https://wa.me/" +
+      waNumber +
+      "?text=" +
+      encodeURIComponent(
+        "Assalamu'alaikum, saya ingin menghubungi Pelayanan Desa Jayamekar."
+      );
+
+    document
+      .querySelectorAll(
+        ".social-card .social-btn.whatsapp, .contact-box a.whatsapp, .wa-float"
+      )
+      .forEach(link => link.href = waUrl);
+  }
+
+  const contactText = Array.from(
+    document.querySelectorAll(".contact-box span")
+  ).find(el => el.textContent.includes("WhatsApp Pelayanan:"));
+
+  if (contactText && phone) {
+    contactText.textContent = "WhatsApp Pelayanan: " + phone;
+  }
+
+  const tiktok = String(data.tiktok || "").trim();
+
+  if (tiktok) {
+    const tiktokLink = document.querySelector(
+      ".social-card .social-btn.tiktok"
+    );
+
+    if (tiktokLink) {
+      tiktokLink.href = tiktok;
+    }
+
+    const tiktokCard = document.querySelectorAll(".social-card")[1];
+    const embed = tiktokCard?.querySelector(".tiktok-embed");
+    const match = tiktok.match(/@([A-Za-z0-9._]+)/);
+
+    if (embed && match) {
+      const username = match[1];
+
+      embed.setAttribute(
+        "cite",
+        "https://www.tiktok.com/@" + username
+      );
+      embed.setAttribute("data-unique-id", username);
+
+      const innerLink = embed.querySelector("a");
+
+      if (innerLink) {
+        innerLink.href = "https://www.tiktok.com/@" + username;
+        innerLink.textContent = "@" + username;
+      }
+    }
+  }
+});
+</script>
 </body></html>
