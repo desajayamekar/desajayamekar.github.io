@@ -382,7 +382,7 @@ inputmode="numeric"
     }
   };
 
-  await loadAppearance();
+  loadAppearance();
   sb.auth.onAuthStateChange(() => refresh());
   refresh();
 });
