@@ -222,6 +222,23 @@ async function loadGallery(sb) {
   }
 }
 
+
+async function loadVillageData(sb){
+  const section=document.getElementById("data");if(!section)return;
+  try{
+    const {data,error}=await sb.from("village_data").select("*").eq("id",1).maybeSingle();
+    if(error)throw error;if(!data)return;
+    const tiles=section.querySelectorAll(".data-tile strong");
+    [data.total_population,data.households,data.area_ha,data.elevation_m,data.rw_count,data.rt_count].forEach((n,i)=>{if(tiles[i])tiles[i].textContent=Number(n).toLocaleString("id-ID");});
+    const pop=section.querySelectorAll(".pop-line b");
+    [data.male_population,data.female_population,data.total_population].forEach((n,i)=>{if(pop[i])pop[i].textContent=Number(n).toLocaleString("id-ID")+" jiwa";});
+    const rows=section.querySelectorAll(".job-row"),jobs=Array.isArray(data.occupations)?data.occupations:[];
+    const max=Math.max(1,...jobs.map(j=>Number(j.count)||0));
+    rows.forEach((row,i)=>{const j=jobs[i];if(!j)return;const s=row.querySelector("span"),f=row.querySelector(".job-fill"),b=row.querySelector("b");if(s)s.textContent=j.name;if(f)f.style.width=((Number(j.count)||0)/max*100)+"%";if(b)b.textContent=Number(j.count||0).toLocaleString("id-ID");});
+    const note=section.querySelector(".data-note");if(note)note.textContent="Jumlah kategori pekerjaan: "+jobs.reduce((sum,j)=>sum+(Number(j.count)||0),0).toLocaleString("id-ID")+" orang. Angka ini merupakan jumlah kategori yang tercatat, bukan total seluruh penduduk.";
+  }catch(e){console.error("Gagal memuat data wilayah:",e);}
+}
+
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({
     "&": "&amp;",
