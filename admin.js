@@ -391,13 +391,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // =====================================
   // KELOLA BERITA
   // =====================================
-if (editingNewsId) {
-  const { error } = await sb
-    .from("news")
-    .update({ title, body })
-    .eq("id", editingNewsId);
 
-  if (error) throw error;
 
   editingNewsId = null;
   $("newsTitle").value = "";
@@ -455,6 +449,26 @@ if (editingNewsId) {
     $("saveMessage").textContent = "Menyimpan berita dan media...";
 
     try {
+      if (editingNewsId) {
+  const { error } = await sb
+    .from("news")
+    .update({ title, body })
+    .eq("id", editingNewsId);
+
+  if (error) throw error;
+
+  editingNewsId = null;
+  $("newsTitle").value = "";
+  $("newsText").value = "";
+  $("newsImage").value = "";
+  $("newsExtraImages").value = "";
+  $("newsVideos").value = "";
+  button.textContent = "Terbitkan Berita";
+  $("saveMessage").textContent =
+    "Judul dan isi berita berhasil diperbarui. Foto dan video tetap dipertahankan.";
+  await loadNews();
+  return;
+}
       let image_url = null;
 
       if (mainFile) {
