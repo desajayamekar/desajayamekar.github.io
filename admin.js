@@ -367,7 +367,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // =====================================
   // LOGIN DAN LOGOUT ADMIN
   // =====================================
-
+let editingNewsId = null;
   $("loginBtn").onclick = async () => {
     const { error } = await sb.auth.signInWithPassword({
       email: $("email").value,
@@ -380,7 +380,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
  
-  let editingNewsId = null;
+
       $("addNews").onclick = async () => {
     const title = $("newsTitle").value.trim();
     const body = $("newsText").value.trim();
