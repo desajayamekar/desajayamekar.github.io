@@ -38,6 +38,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   await loadApbdes(sb);
   await loadGallery(sb);
   await loadVillageData(sb);
+  await loadProfile(sb);
 });
 
 async function loadNews(sb) {
@@ -248,4 +249,29 @@ function esc(s) {
     '"': "&quot;",
     "'": "&#39;"
   }[c]));
+}
+
+
+async function loadProfile(sb) {
+  try {
+    const { data, error } = await sb
+      .from("profile")
+      .select("history,vision,mission,address")
+      .eq("id", 1)
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) return;
+
+    const history = document.getElementById("profileHistoryPublic");
+    const vision = document.getElementById("profileVisionPublic");
+    const mission = document.getElementById("profileMissionPublic");
+    const address = document.getElementById("profileAddressPublic");
+
+    if (history && data.history) history.innerHTML = esc(data.history).replace(/\\n/g, "<br>");
+    if (vision && data.vision) vision.textContent = data.vision;
+    if (mission && data.mission) mission.textContent = data.mission;
+    if (address && data.address) address.textContent = data.address;
+  } catch (e) {
+    console.error("Gagal memuat profil desa:", e);
+  }
 }
