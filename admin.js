@@ -299,6 +299,90 @@ inputmode="numeric"
     }
   };
 
+    async function loadAppearance() {
+    const { data, error } = await sb
+      .from("appearance_settings")
+      .select("*")
+      .eq("id", 1)
+      .maybeSingle();
+
+    if (error) {
+      $("appearanceMessage").textContent = "Gagal memuat: " + error.message;
+      return;
+    }
+
+    if (data) {
+      $("heroTitle").value = data.hero_title || "";
+      $("heroDescription").value = data.hero_description || "";
+      $("siteColor").value = data.site_color || "#176b42";
+    }
+  }
+
+  $("saveAppearance").onclick = async () => {
+    const button = $("saveAppearance");
+    const message = $("appearanceMessage");
+
+    button.disabled = true;
+    message.textContent = "Menyimpan tampilan...";
+
+    try {
+      let heroImageUrl = "";
+
+      const file = $("heroImage").files[0];
+
+      if (file) {
+        if (file.size > 5 * 1024 * 1024) {
+          throw Error("Ukuran foto maksimal 5 MB.");
+        }
+
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+          throw Error("Gunakan foto JPG, PNG, atau WebP.");
+        }
+
+        const ext = file.name.split(".").pop().toLowerCase();
+        const path = crypto.randomUUID() + "." + ext;
+
+        const upload = await sb.storage
+          .from("appearance-images")
+          .upload(path, file);
+
+        if (upload.error) throw upload.error;
+
+        heroImageUrl = sb.storage
+          .from("appearance-images")
+          .getPublicUrl(path).data.publicUrl;
+      }
+
+      const { data: oldData } = await sb
+        .from("appearance_settings")
+        .select("hero_image_url")
+        .eq("id", 1)
+        .maybeSingle();
+
+      const { error } = await sb
+        .from("appearance_settings")
+        .upsert({
+          id: 1,
+          hero_title: $("heroTitle").value.trim(),
+          hero_description: $("heroDescription").value.trim(),
+          hero_image_url: heroImageUrl || oldData?.hero_image_url || "",
+          site_color: $("siteColor").value,
+          updated_at: new Date().toISOString()
+        }, { onConflict: "id" });
+
+      if (error) throw error;
+
+      message.textContent = "Tampilan website berhasil disimpan.";
+      $("heroImage").value = "";
+
+    } catch (e) {
+      message.textContent = "Gagal menyimpan: " + e.message;
+    } finally {
+      button.disabled = false;
+    }
+  };
+
+  await loadAppearance();
   sb.auth.onAuthStateChange(() => refresh());
   refresh();
 });
