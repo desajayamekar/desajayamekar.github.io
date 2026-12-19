@@ -87,6 +87,7 @@
         <button data-tab="profilePanel">Profil Desa</button>
         <button data-tab="appearancePanel">Tampilan Website</button>
         <button data-tab="apbdesPanel">APBDes</button>
+        <button data-tab="villagePanel">Data Wilayah & Kependudukan</button>
       </nav>
 
       <section id="newsPanel" class="panel tab-panel">
@@ -159,6 +160,14 @@
         <input id="siteColor" type="color" value="#176b42">
         <button id="saveAppearance">Simpan Tampilan</button>
         <p id="appearanceMessage"></p>
+      </section>
+
+      <section id="villagePanel" class="panel tab-panel" hidden>
+        <h2>Data Wilayah & Kependudukan</h2>
+        <p class="hint">Ubah angka di bawah, lalu simpan. Data akan ditampilkan pada halaman utama.</p>
+        <div id="villageForm"><p class="hint">Memuat data...</p></div>
+        <button id="saveVillage">Simpan Data Wilayah</button>
+        <p id="villageMessage" class="hint"></p>
       </section>
 
       <section id="apbdesPanel" class="panel tab-panel" hidden>
