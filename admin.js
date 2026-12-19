@@ -119,7 +119,8 @@ document.addEventListener("DOMContentLoaded", () => {
           <label for="apbAnggaran${i}">Anggaran (Rp)</label>
           <input
             id="apbAnggaran${i}"
-            type="number"
+            type="text"
+inputmode="numeric"
             min="0"
             step="1"
             value="${anggaran}"
@@ -128,7 +129,8 @@ document.addEventListener("DOMContentLoaded", () => {
           <label for="apbRealisasi${i}">Realisasi (Rp)</label>
           <input
             id="apbRealisasi${i}"
-            type="number"
+            type="text"
+inputmode="numeric"
             min="0"
             step="1"
             value="${realisasi}"
