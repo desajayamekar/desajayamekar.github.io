@@ -604,6 +604,35 @@ if (edit) {
     }
   });
 
+
+  const defaultVillage = {
+    total_population:3105,male_population:1505,female_population:1600,households:890,
+    area_ha:320,elevation_m:830,rw_count:6,rt_count:24,
+    occupations:[{name:"Buruh tani",count:340},{name:"Petani dan pekebun",count:52},{name:"Pedagang",count:66},{name:"PNS dan perangkat desa",count:31},{name:"Guru dan tenaga kesehatan",count:14},{name:"Wiraswasta/pengusaha",count:14},{name:"Peternak",count:76},{name:"Pekerja migran",count:18},{name:"Tukang bangunan",count:22}]
+  };
+  async function loadVillageData(){
+    const box=$("villageForm"); if(!box)return;
+    const {data,error}=await sb.from("village_data").select("*").eq("id",1).maybeSingle();
+    if(error){box.textContent="Gagal memuat data: "+error.message;return;}
+    const v=data||defaultVillage;
+    const fields=[["total_population","Total penduduk"],["male_population","Penduduk laki-laki"],["female_population","Penduduk perempuan"],["households","Kepala keluarga (KK)"],["area_ha","Luas wilayah (hektare)"],["elevation_m","Ketinggian (mdpl)"],["rw_count","Jumlah RW"],["rt_count","Jumlah RT"]];
+    const jobs=v.occupations||defaultVillage.occupations;
+    box.innerHTML=fields.map(([k,label])=>'<label>'+label+'</label><input type="number" min="0" id="v_'+k+'" value="'+Number(v[k]||0)+'">').join("")+'<h3>Mata Pencaharian</h3>'+jobs.map((j,i)=>'<label>'+esc(j.name)+'</label><input type="number" min="0" id="v_job_'+i+'" value="'+Number(j.count||0)+'">').join("");
+    box.dataset.jobs=JSON.stringify(jobs);
+  }
+  $("saveVillage").onclick=async()=>{
+    const box=$("villageForm"),msg=$("villageMessage"),btn=$("saveVillage");
+    const keys=["total_population","male_population","female_population","households","area_ha","elevation_m","rw_count","rt_count"];
+    const values={id:1};
+    for(const k of keys){const n=Number($("v_"+k).value);if(!Number.isFinite(n)||n<0){msg.textContent="Masukkan angka nol atau lebih.";return;}values[k]=n;}
+    values.occupations=JSON.parse(box.dataset.jobs||"[]").map((j,i)=>({...j,count:Number($("v_job_"+i).value)}));
+    if(values.occupations.some(j=>!Number.isFinite(j.count)||j.count<0)){msg.textContent="Jumlah pekerjaan harus angka nol atau lebih.";return;}
+    btn.disabled=true;msg.textContent="Menyimpan data...";
+    const {error}=await sb.from("village_data").upsert(values,{onConflict:"id"});
+    msg.textContent=error?"Gagal menyimpan: "+error.message:"Data wilayah berhasil disimpan.";
+    btn.disabled=false;
+  };
+
   // =====================================
   // KELOLA APBDES
   // =====================================
