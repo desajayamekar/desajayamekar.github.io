@@ -36,7 +36,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   await loadNews(sb);
   await loadApbdes(sb);
-  await loadGallery(sb);\n  await loadVillageData(sb);
+  await loadGallery(sb);
+  await loadVillageData(sb);
 });
 
 async function loadNews(sb) {
