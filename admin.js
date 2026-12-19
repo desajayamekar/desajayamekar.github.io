@@ -389,10 +389,12 @@ document.addEventListener("DOMContentLoaded", () => {
   // KELOLA BERITA
   // =====================================
 
-    $("addNews").onclick = async () => {
+      $("addNews").onclick = async () => {
     const title = $("newsTitle").value.trim();
     const body = $("newsText").value.trim();
-    const file = $("newsImage").files[0];
+    const mainFile = $("newsImage").files[0];
+    const extraFiles = Array.from($("newsExtraImages").files);
+    const videoFiles = Array.from($("newsVideos").files);
 
     if (!title || !body) {
       $("saveMessage").textContent =
@@ -400,27 +402,45 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    $("addNews").disabled = true;
-    $("saveMessage").textContent = "Menyimpan berita...";
+    const imageTypes = ["image/jpeg", "image/png", "image/webp"];
+    const videoTypes = ["video/mp4", "video/webm", "video/quicktime"];
+
+    if (mainFile &&
+        (mainFile.size > 5 * 1024 * 1024 ||
+         !imageTypes.includes(mainFile.type))) {
+      $("saveMessage").textContent =
+        "Foto utama harus JPG, PNG, atau WebP maksimal 5 MB.";
+      return;
+    }
+
+    if (extraFiles.some(f =>
+        f.size > 5 * 1024 * 1024 || !imageTypes.includes(f.type))) {
+      $("saveMessage").textContent =
+        "Foto tambahan harus JPG, PNG, atau WebP maksimal 5 MB per foto.";
+      return;
+    }
+
+    if (videoFiles.some(f =>
+        f.size > 50 * 1024 * 1024 || !videoTypes.includes(f.type))) {
+      $("saveMessage").textContent =
+        "Video harus MP4, WebM, atau MOV maksimal 50 MB per video.";
+      return;
+    }
+
+    const button = $("addNews");
+    button.disabled = true;
+    $("saveMessage").textContent = "Menyimpan berita dan media...";
 
     try {
       let image_url = null;
 
-      if (file) {
-        if (file.size > 5 * 1024 * 1024) {
-          throw Error("Ukuran foto maksimal 5 MB.");
-        }
-
-        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-          throw Error("Gunakan foto JPG, PNG, atau WebP.");
-        }
-
-        const ext = file.name.split(".").pop().toLowerCase();
+      if (mainFile) {
+        const ext = mainFile.name.split(".").pop().toLowerCase();
         const path = `${crypto.randomUUID()}.${ext}`;
 
         const up = await sb.storage
           .from("news-images")
-          .upload(path, file, { upsert: false });
+          .upload(path, mainFile);
 
         if (up.error) throw up.error;
 
@@ -429,28 +449,89 @@ document.addEventListener("DOMContentLoaded", () => {
           .getPublicUrl(path).data.publicUrl;
       }
 
-      const { error } = await sb.from("news").insert({
-        title,
-        body,
-        image_url,
-        published: true
-      });
+      const { data: news, error: newsError } = await sb
+        .from("news")
+        .insert({
+          title,
+          body,
+          image_url,
+          published: true
+        })
+        .select("id")
+        .single();
 
-      if (error) throw error;
+      if (newsError) throw newsError;
+
+      const mediaRows = [];
+
+      for (const file of extraFiles) {
+        const ext = file.name.split(".").pop().toLowerCase();
+        const path = `${crypto.randomUUID()}.${ext}`;
+
+        const up = await sb.storage
+          .from("news-media")
+          .upload(path, file);
+
+        if (up.error) throw up.error;
+
+        const url = sb.storage
+          .from("news-media")
+          .getPublicUrl(path).data.publicUrl;
+
+        mediaRows.push({
+          news_id: news.id,
+          media_type: "image",
+          media_url: url,
+          caption: file.name
+        });
+      }
+
+      for (const file of videoFiles) {
+        const ext = file.name.split(".").pop().toLowerCase();
+        const path = `${crypto.randomUUID()}.${ext}`;
+
+        const up = await sb.storage
+          .from("news-media")
+          .upload(path, file);
+
+        if (up.error) throw up.error;
+
+        const url = sb.storage
+          .from("news-media")
+          .getPublicUrl(path).data.publicUrl;
+
+        mediaRows.push({
+          news_id: news.id,
+          media_type: "video",
+          media_url: url,
+          caption: file.name
+        });
+      }
+
+      if (mediaRows.length) {
+        const { error: mediaError } = await sb
+          .from("news_media")
+          .insert(mediaRows);
+
+        if (mediaError) throw mediaError;
+      }
 
       $("newsTitle").value = "";
       $("newsText").value = "";
       $("newsImage").value = "";
-      $("saveMessage").textContent = "Berita berhasil diterbitkan.";
+      $("newsExtraImages").value = "";
+      $("newsVideos").value = "";
+
+      $("saveMessage").textContent =
+        "Berita, foto, dan video berhasil disimpan.";
 
       await loadNews();
 
     } catch (e) {
       $("saveMessage").textContent =
-        "Tidak berhasil menyimpan: " +
-        (e.message || "Periksa koneksi dan pengaturan.");
+        "Gagal menyimpan: " + (e.message || "Periksa Supabase.");
     } finally {
-      $("addNews").disabled = false;
+      button.disabled = false;
     }
   };
   $("adminNews").addEventListener("click", async e => {
