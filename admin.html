@@ -1,6 +1,147 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin | Desa Jayamekar</title><link rel="stylesheet" href="style.css"></head><body class="admin-page"><header class="topbar"><div class="wrap nav"><a class="brand" href="index.html"><span class="crest">JM</span><span><b>ADMIN DESA JAYAMEKAR</b><small>Pengelolaan konten website</small></span></a><a class="text-link" href="index.html">← Lihat website</a></div></header><main class="wrap admin-wrap">
-<section id="setupNotice" class="notice"><b>Website belum dihubungkan ke Supabase.</b><p>Ikuti petunjuk di file PETUNJUK.md. Setelah URL dan anon key Supabase dimasukkan ke config.js, login admin dan pengelolaan berita akan aktif.</p></section>
-<section id="loginPanel" class="login-card"><div class="eyebrow green">AREA PENGELOLA</div><h1>Login Admin</h1><p>Masuk menggunakan akun admin yang dibuat di Supabase.</p><label>Email admin<input id="email" type="email" autocomplete="username" placeholder="Email admin"></label><label>Kata sandi<input id="password" type="password" autocomplete="current-password" placeholder="Kata sandi"></label><button class="btn primary full" id="loginBtn">Masuk</button><p class="hint" id="loginMessage" role="status"></p></section>
-<section id="dashboard" hidden><div class="dashboard-head"><div><div class="eyebrow green">DASHBOARD ADMIN</div><h1>Kelola Berita Desa</h1><p id="adminEmail"></p></div><button class="btn outline" id="logoutBtn">Keluar</button></div>
-<div class="editor-card"><h2>Terbitkan berita / pengumuman</h2><label>Judul<input id="newsTitle" maxlength="140" placeholder="Contoh: Kegiatan kerja bakti desa"></label><label>Isi berita<textarea id="newsText" rows="5" placeholder="Tulis informasi untuk masyarakat..."></textarea></label><label>Foto (opsional)<input id="newsImage" type="file" accept="image/jpeg,image/png,image/webp"></label><button class="btn primary" id="addNews">Terbitkan berita</button><p class="hint" id="saveMessage" role="status">Berita yang diterbitkan akan tampil di halaman publik.</p></div><h2>Berita yang sudah diterbitkan</h2><div id="adminNews"></div></section>
-</main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="admin.js"></script></body></html>
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Desa Jayamekar</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { background:#f3f6f4; font-family:Arial,sans-serif; margin:0; color:#24352b; }
+    .admin-header { background:#145b38; color:white; padding:22px; text-align:center; }
+    .admin-wrap { max-width:950px; margin:25px auto; padding:0 15px; }
+    .panel { background:white; padding:22px; border-radius:12px; margin-bottom:18px; box-shadow:0 2px 12px #0001; }
+    input, textarea { width:100%; box-sizing:border-box; padding:12px; margin:8px 0 15px; border:1px solid #ccd5ce; border-radius:7px; font:inherit; }
+    textarea { min-height:110px; }
+    button { background:#176b42; color:white; border:0; padding:11px 17px; border-radius:7px; cursor:pointer; margin:4px; }
+    button:hover { background:#104b2e; }
+    .tabs { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:18px; }
+    .tabs button { background:#e1eee5; color:#145b38; }
+    .tabs button.active { background:#145b38; color:white; }
+    .tab-panel[hidden], [hidden] { display:none !important; }
+    .hint { color:#66766b; font-size:14px; }
+    .admin-item { border-top:1px solid #e4eae5; padding:14px 0; }
+    .danger { background:#b52e2e; }
+    @media(max-width:600px) { .admin-wrap { margin:12px auto; } .panel { padding:15px; } }
+  </style>
+</head>
+<body>
+  <header class="admin-header">
+    <h1>ADMIN DESA JAYAMEKAR</h1>
+    <p>Pengelolaan Website Desa</p>
+  </header>
+
+  <main class="admin-wrap">
+    <section id="setupNotice" class="panel" hidden>
+      Supabase belum terhubung. Periksa pengaturan pada config.js.
+    </section>
+
+    <section id="loginPanel" class="panel">
+      <h2>Login Admin</h2>
+      <label for="email">Email</label>
+      <input id="email" type="email" placeholder="Masukkan email admin">
+      <label for="password">Kata sandi</label>
+      <input id="password" type="password" placeholder="Masukkan kata sandi">
+      <button id="loginBtn">Masuk</button>
+      <p id="loginMessage" class="hint"></p>
+    </section>
+
+    <section id="dashboard" hidden>
+      <div class="panel">
+        <h2>Pengelolaan Konten Desa</h2>
+        <p id="adminEmail"></p>
+        <button id="logoutBtn" class="danger">Keluar</button>
+      </div>
+
+      <nav class="tabs">
+        <button class="active" data-tab="newsPanel">Berita Desa</button>
+        <button data-tab="galleryPanel">Galeri Foto</button>
+        <button data-tab="potentialPanel">Potensi Desa</button>
+        <button data-tab="profilePanel">Profil Desa</button>
+        <button data-tab="appearancePanel">Tampilan Website</button>
+      </nav>
+
+      <section id="newsPanel" class="panel tab-panel">
+        <h2>Kelola Berita Desa</h2>
+        <label>Judul berita</label>
+        <input id="newsTitle" placeholder="Judul berita">
+        <label>Isi berita</label>
+        <textarea id="newsText" placeholder="Tuliskan berita desa"></textarea>
+        <label>Foto berita</label>
+        <input id="newsImage" type="file" accept="image/*">
+        <button id="addNews">Terbitkan Berita</button>
+        <p id="saveMessage"></p>
+        <div id="adminNews"></div>
+      </section>
+
+      <section id="galleryPanel" class="panel tab-panel" hidden>
+        <h2>Kelola Galeri Foto</h2>
+        <label>Judul foto</label>
+        <input id="galleryTitle" placeholder="Contoh: Pemandangan Desa">
+        <label>Keterangan foto</label>
+        <textarea id="galleryDescription" placeholder="Keterangan foto"></textarea>
+        <label>Pilih foto</label>
+        <input id="galleryImage" type="file" accept="image/*">
+        <button id="addGallery">Tambah Foto</button>
+        <p id="galleryMessage"></p>
+        <div id="adminGallery"></div>
+      </section>
+
+      <section id="potentialPanel" class="panel tab-panel" hidden>
+        <h2>Kelola Potensi Desa</h2>
+        <label>Nama potensi</label>
+        <input id="potentialTitle" placeholder="Contoh: Perkebunan Teh">
+        <label>Deskripsi potensi</label>
+        <textarea id="potentialDescription" placeholder="Jelaskan potensi desa"></textarea>
+        <label>Foto potensi</label>
+        <input id="potentialImage" type="file" accept="image/*">
+        <button id="addPotential">Tambah Potensi</button>
+        <p id="potentialMessage"></p>
+        <div id="adminPotentials"></div>
+      </section>
+
+      <section id="profilePanel" class="panel tab-panel" hidden>
+        <h2>Kelola Profil Desa</h2>
+        <label>Sejarah desa</label>
+        <textarea id="profileHistory" placeholder="Sejarah Desa Jayamekar"></textarea>
+        <label>Visi desa</label>
+        <textarea id="profileVision" placeholder="Visi desa"></textarea>
+        <label>Misi desa</label>
+        <textarea id="profileMission" placeholder="Misi desa"></textarea>
+        <label>Alamat kantor desa</label>
+        <input id="profileAddress" placeholder="Alamat kantor desa">
+        <button id="saveProfile">Simpan Profil</button>
+        <p id="profileMessage"></p>
+      </section>
+
+      <section id="appearancePanel" class="panel tab-panel" hidden>
+        <h2>Kelola Tampilan Website</h2>
+        <label>Judul halaman utama</label>
+        <input id="heroTitle" placeholder="Selamat Datang di Desa Jayamekar">
+        <label>Deskripsi halaman utama</label>
+        <textarea id="heroDescription" placeholder="Deskripsi singkat desa"></textarea>
+        <label>Foto utama website</label>
+        <input id="heroImage" type="file" accept="image/*">
+        <label>Warna utama website</label>
+        <input id="siteColor" type="color" value="#176b42">
+        <button id="saveAppearance">Simpan Tampilan</button>
+        <p id="appearanceMessage"></p>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    document.querySelectorAll("[data-tab]").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll("[data-tab]").forEach(item => item.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(panel => panel.hidden = true);
+        button.classList.add("active");
+        document.getElementById(button.dataset.tab).hidden = false;
+      });
+    });
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
