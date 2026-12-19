@@ -1,4 +1,3 @@
-
 document.addEventListener("DOMContentLoaded", async () => {
   const menu = document.getElementById("menuBtn");
   const nav = document.getElementById("navLinks");
@@ -19,7 +18,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const newsList = document.getElementById("newsList");
 
-  if (!ready) {
+  if (!ready || !window.supabase) {
     if (newsList) {
       newsList.innerHTML =
         '<p class="hint">Berita desa akan ditampilkan setelah website terhubung dengan Supabase.</p>';
@@ -37,6 +36,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   await loadNews(sb);
   await loadApbdes(sb);
+  await loadGallery(sb);
 });
 
 async function loadNews(sb) {
@@ -136,6 +136,39 @@ async function loadApbdes(sb) {
   } catch (e) {
     message.textContent = "Data APBDes belum dapat dimuat. Silakan periksa pengaturan Supabase.";
     console.error(e);
+  }
+}
+
+async function loadGallery(sb) {
+  const gallery = document.getElementById("publicGallery");
+  if (!gallery) return;
+
+  try {
+    const { data, error } = await sb
+      .from("gallery")
+      .select("id,title,description,image_url,created_at")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      gallery.innerHTML = "";
+      return;
+    }
+
+    gallery.innerHTML = data.map(photo => `
+      <figure>
+        <img src="${esc(photo.image_url)}" alt="${esc(photo.title)}" loading="lazy">
+        <figcaption>
+          <b>${esc(photo.title)}</b>
+          <span>${esc(photo.description || "")}</span>
+        </figcaption>
+      </figure>
+    `).join("");
+  } catch (e) {
+    gallery.innerHTML =
+      '<p class="hint">Galeri foto belum dapat dimuat.</p>';
+    console.error("Gagal memuat galeri:", e);
   }
 }
 
