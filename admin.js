@@ -389,68 +389,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // KELOLA BERITA
   // =====================================
 
-  $("addNews").onclick = async () => {
-    const title = $("newsTitle").value.trim();
-    const body = $("newsText").value.trim();
-    const file = $("newsImage").files[0];
-
-    if (!title || !body) {
-      $("saveMessage").textContent =
-        "Judul dan isi berita wajib diisi.";
-      return;
-    }
-
-    $("addNews").disabled = true;
-    $("saveMessage").textContent = "Menyimpan berita...";
-
-    try {
-      let image_url = null;
-
-      if (file) {
-        if (file.size > 5 * 1024 * 1024) {
-          throw Error("Ukuran foto maksimal 5 MB.");
-        }
-
-        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-          throw Error("Gunakan foto JPG, PNG, atau WebP.");
-        }
-
-        const ext = file.name.split(".").pop().toLowerCase();
-        const path = `${crypto.randomUUID()}.${ext}`;
-
-        const up = await sb.storage
-          .from("news-images")
-          .upload(path, file, { upsert: false });
-
-        if (up.error) throw up.error;
-
-        image_url = sb.storage
-          .from("news-images")
-          .getPublicUrl(path).data.publicUrl;
-      }
-
-      const { error } = await sb.from("news").insert({
-        title,
-        body,
-        image_url,
-        published: true
-      });
-
-      if (error) throw error;
-
-      $("newsTitle").value = "";
-      $("newsText").value = "";
-      $("newsImage").value = "";
-      $("saveMessage").textContent = "Berita berhasil diterbitkan.";
-
-      await loadNews();
-
-    } catch (e) {
-      $("saveMessage").textContent =
-        "Tidak berhasil menyimpan: " +
-        (e.message || "Periksa koneksi dan pengaturan.");
-    } finally {
-   $("addNews").onclick = async () => {
+    $("addNews").onclick = async () => {
     const title = $("newsTitle").value.trim();
     const body = $("newsText").value.trim();
     const file = $("newsImage").files[0];
