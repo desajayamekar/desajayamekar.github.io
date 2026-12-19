@@ -50,6 +50,7 @@ document.addEventListener("DOMContentLoaded", () => {
     await loadNews();
     await loadApbdes();
     await loadGallery();
+    await loadVillageData();
   }
 
   async function loadNews() {
