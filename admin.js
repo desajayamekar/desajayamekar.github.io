@@ -7,6 +7,19 @@ document.addEventListener("DOMContentLoaded", () => {
     !cfg.supabaseAnonKey.startsWith("ISI_");
 
   const $ = id => document.getElementById(id);
+
+  // Navigasi tab pada halaman admin
+  document.querySelectorAll(".tabs [data-tab]").forEach(tab => {
+    tab.addEventListener("click", () => {
+      const targetId = tab.dataset.tab;
+      document.querySelectorAll(".tabs [data-tab]").forEach(item => {
+        item.classList.toggle("active", item === tab);
+      });
+      document.querySelectorAll(".tab-panel").forEach(panel => {
+        panel.hidden = panel.id !== targetId;
+      });
+    });
+  });
   const notice = $("setupNotice");
   const login = $("loginPanel");
   const dash = $("dashboard");
