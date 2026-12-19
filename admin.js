@@ -73,6 +73,9 @@ document.addEventListener("DOMContentLoaded", () => {
             · ${new Date(n.created_at).toLocaleString("id-ID")}
           </small>
           <div class="row-actions">
+          <button class="btn small outline" data-edit="${n.id}">
+  Edit
+</button>
             <button class="btn small outline"
               data-toggle="${n.id}" data-state="${n.published}">
               ${n.published ? "Sembunyikan" : "Terbitkan"}
@@ -388,7 +391,27 @@ document.addEventListener("DOMContentLoaded", () => {
   // =====================================
   // KELOLA BERITA
   // =====================================
+if (editingNewsId) {
+  const { error } = await sb
+    .from("news")
+    .update({ title, body })
+    .eq("id", editingNewsId);
 
+  if (error) throw error;
+
+  editingNewsId = null;
+  $("newsTitle").value = "";
+  $("newsText").value = "";
+  $("newsImage").value = "";
+  $("newsExtraImages").value = "";
+  $("newsVideos").value = "";
+  button.textContent = "Terbitkan Berita";
+  $("saveMessage").textContent =
+    "Judul dan isi berita berhasil diperbarui. Foto dan video tetap dipertahankan.";
+  await loadNews();
+  return;
+}
+  let editingNewsId = null;
       $("addNews").onclick = async () => {
     const title = $("newsTitle").value.trim();
     const body = $("newsText").value.trim();
@@ -535,6 +558,32 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
   $("adminNews").addEventListener("click", async e => {
+    const edit = e.target.closest("[data-edit]");
+
+if (edit) {
+  const { data, error } = await sb
+    .from("news")
+    .select("id,title,body")
+    .eq("id", edit.dataset.edit)
+    .single();
+
+  if (error || !data) {
+    $("saveMessage").textContent = "Berita gagal dibuka untuk diedit.";
+    return;
+  }
+
+  editingNewsId = data.id;
+  $("newsTitle").value = data.title || "";
+  $("newsText").value = data.body || "";
+  $("newsImage").value = "";
+  $("newsExtraImages").value = "";
+  $("newsVideos").value = "";
+  $("addNews").textContent = "Simpan Perubahan";
+  $("saveMessage").textContent =
+    "Silakan ubah judul atau isi berita. Foto dan video lama tetap tersimpan.";
+  $("newsTitle").scrollIntoView({ behavior: "smooth", block: "center" });
+  return;
+}
     const t = e.target.closest("[data-toggle]");
     const d = e.target.closest("[data-delete]");
 
