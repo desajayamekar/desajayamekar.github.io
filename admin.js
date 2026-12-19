@@ -379,18 +379,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-  editingNewsId = null;
-  $("newsTitle").value = "";
-  $("newsText").value = "";
-  $("newsImage").value = "";
-  $("newsExtraImages").value = "";
-  $("newsVideos").value = "";
-  button.textContent = "Terbitkan Berita";
-  $("saveMessage").textContent =
-    "Judul dan isi berita berhasil diperbarui. Foto dan video tetap dipertahankan.";
-  await loadNews();
-  return;
-}
+ 
   let editingNewsId = null;
       $("addNews").onclick = async () => {
     const title = $("newsTitle").value.trim();
