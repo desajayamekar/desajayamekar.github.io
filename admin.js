@@ -378,9 +378,10 @@ let editingNewsId = null;
       status("Login gagal. Periksa email dan kata sandi.");
       return;
     }
-
- 
-
+status("");
+await refresh();
+    };
+  
       $("addNews").onclick = async () => {
     const title = $("newsTitle").value.trim();
     const body = $("newsText").value.trim();
